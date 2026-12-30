@@ -2,7 +2,7 @@ name: todolist
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: todolist
@@ -58,7 +58,7 @@ services:
 
   # ----- tests: docker compose --profile test run --rm <service> -----
   db-test:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     profiles: [test]
     environment:
       POSTGRES_DB: todolist

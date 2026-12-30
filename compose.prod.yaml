@@ -4,7 +4,7 @@ name: todolist-prod
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: always
     environment:
       POSTGRES_DB: todolist
@@ -64,7 +64,7 @@ services:
       - web
 
   backup:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     profiles: [backup]
     environment:
       PGPASSWORD: ${DB_PASSWORD}
