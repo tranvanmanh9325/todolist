@@ -28,6 +28,8 @@ targets:
       base:
         # The asset catalog holds only images; XcodeGen's default expects an app icon set.
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        # Registered with Google for sign-in; XcodeGen would derive a capitalised one.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.tranvanmanh9325.todolist
     info:
       path: App/Info.plist
       properties:
