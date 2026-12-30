@@ -1,0 +1,84 @@
+import Foundation
+import Observation
+import TodoKit
+import UserNotifications
+
+@MainActor @Observable
+final class AppModel {
+    private let client: APIClient
+
+    var signedIn: Bool
+    var tasks: [TodoTask] = []
+    var projects: [Project] = []
+    var busy = false
+    var errorCode: String?
+
+    init() {
+        let configured = Bundle.main.object(forInfoDictionaryKey: "APIBaseURL") as? String
+        let url = configured.flatMap(URL.init(string:)) ?? URL(string: "http://localhost:5173")!
+        client = APIClient(baseURL: url, store: KeychainStore())
+        signedIn = client.hasSession
+    }
+
+    /// Runs a client call, tracking progress, the error code and whether the session survived.
+    @discardableResult
+    func perform(reload: Bool = false, _ action: @Sendable (APIClient) async throws -> Void) async -> Bool {
+        busy = true
+        errorCode = nil
+        defer {
+            busy = false
+            signedIn = client.hasSession
+            if !signedIn {
+                tasks = []
+                projects = []
+            }
+        }
+        do {
+            try await action(client)
+            if reload && client.hasSession {
+                tasks = try await client.tasks()
+                projects = try await client.projects()
+                await scheduleReminders()
+            }
+            return true
+        } catch {
+            errorCode = (error as? APIError)?.code ?? "UNKNOWN"
+            return false
+        }
+    }
+
+    func refresh() async {
+        await perform(reload: true) { _ in }
+    }
+
+    func logout() async {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        await perform { await $0.logout() }
+    }
+
+    func deleteAccount() async {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        await perform { try await $0.deleteAccount() }
+    }
+
+    /// iOS keeps at most 64 pending notifications, so only the soonest are scheduled.
+    private func scheduleReminders() async {
+        let center = UNUserNotificationCenter.current()
+        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        center.removeAllPendingNotificationRequests()
+        let upcoming = tasks
+            .filter { $0.completedAt == nil }
+            .compactMap { task in task.reminderDate().map { (task, $0) } }
+            .filter { $0.1 > Date() }
+            .sorted { $0.1 < $1.1 }
+            .prefix(64)
+        for (task, date) in upcoming {
+            let content = UNMutableNotificationContent()
+            content.title = task.title
+            content.sound = .default
+            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: "task-\(task.id)", content: content, trigger: trigger))
+        }
+    }
+}

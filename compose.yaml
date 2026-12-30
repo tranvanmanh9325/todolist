@@ -1,0 +1,120 @@
+name: todolist
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: todolist
+      POSTGRES_USER: todolist
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?copy .env.example to .env and set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todolist -d todolist"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    image: todolist-api:local
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env and set JWT_SECRET}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_ID:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-true}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@todolist.local}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    image: todolist-web:local
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-5173}:8080"
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Catches outgoing email in development: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  # ----- tests: docker compose --profile test run --rm <service> -----
+  db-test:
+    image: postgres:18-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_DB: todolist
+      POSTGRES_USER: todolist
+      POSTGRES_PASSWORD: test-only
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todolist -d todolist"]
+      interval: 2s
+      retries: 30
+
+  backend-test:
+    build:
+      context: ./backend
+      target: source
+    profiles: [test]
+    command: mvn -B verify
+    environment:
+      DB_URL: jdbc:postgresql://db-test:5432/todolist
+      DB_PASSWORD: test-only
+      JWT_SECRET: test-only-secret-that-is-at-least-32-bytes
+    depends_on:
+      db-test:
+        condition: service_healthy
+
+  web-test:
+    build:
+      context: ./web
+      target: source
+    profiles: [test]
+    command: npm run check
+
+  # ----- Android: docker compose --profile android run --rm android-build -----
+  android-build:
+    build:
+      context: ./mobile/android
+      args:
+        ACCEPT_ANDROID_SDK_LICENSES: ${ACCEPT_ANDROID_SDK_LICENSES:-no}
+    profiles: [android]
+    volumes:
+      - ./mobile/android:/project
+      - gradle-cache:/root/.gradle
+    command: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug
+
+  # ----- iOS core package (the SwiftUI app itself needs macOS): docker compose --profile ios run --rm ios-test -----
+  ios-test:
+    image: swift:6.4
+    profiles: [ios]
+    working_dir: /project
+    volumes:
+      - ./mobile/ios/TodoKit:/project
+      - swift-build:/project/.build
+    command: swift test
+
+volumes:
+  pgdata:
+  gradle-cache:
+  swift-build:
