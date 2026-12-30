@@ -1,0 +1,34 @@
+# The Xcode project is generated: `xcodegen generate`.
+name: TodoList
+options:
+  bundleIdPrefix: io.github.tranvanmanh9325
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: en
+packages:
+  TodoKit:
+    path: TodoKit
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Override for release: xcodebuild ... API_URL=https://todo.example.com
+    API_URL: "http://localhost:5173"
+targets:
+  TodoList:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: TodoKit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: To-do List
+        CFBundleLocalizations: [en, vi, zh-Hans, ko, ja]
+        APIBaseURL: $(API_URL)
+        UILaunchScreen: {}
+        # Plain HTTP is allowed for local addresses only; everything else must use HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

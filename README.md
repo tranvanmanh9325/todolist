@@ -1,48 +1,29 @@
-<h1 align="center">To-Do List</h1>
+<h1 align="center">To-do List</h1>
+<p align="center">A self-hosted task manager for web, Android and iOS. Runs entirely on Docker Compose.</p>
+<p align="center">
+  <a href="docs/en/README.md">English</a> · <a href="docs/vi/README.md">Tiếng Việt</a> · <a href="docs/zh/README.md">中文</a> · <a href="docs/ko/README.md">한국어</a> · <a href="docs/ja/README.md">日本語</a>
+</p>
 
-## Installation
-
-### Step 1: Adding .env in todolist-backend
-
-```bash
-# ================================
-# Database Configuration
-# ================================
-DB_USERNAME=postgres
-DB_PASSWORD=
-
-# ================================
-# Mail Configuration (App Password của Gmail)
-# ================================
-MAIL_USERNAME=
-MAIL_PASSWORD=" "
-
-# ================================
-# Google OAuth2 Configuration
-# ================================
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-# ================================
-# JWT Configuration
-# ================================
-JWT_SECRET=MySuperSecureJwtSecretKey1234567890
-JWT_EXPIRATION=86400000
-
-# ================================
-# Server Configuration
-# ================================
-PORT=8080
-```
-
-### Step 2: In todolist run docker
+## Quick start
 
 ```bash
-docker compose up --build -d
+cp .env.example .env      # then set DB_PASSWORD and JWT_SECRET
+docker compose up -d --build --wait
 ```
 
-If you want to delete the container then run:
+| What | Where |
+|---|---|
+| Web app | http://localhost:5173 |
+| API reference (Swagger UI) | http://localhost:5173/api/docs |
+| Test mailbox (Mailpit) | http://localhost:8025 |
 
-```bash
-docker compose down -v
-```
+## Repository
+
+| Path | Contents |
+|---|---|
+| `backend/` | REST API: Java 25, Spring Boot 4.2, PostgreSQL 18, Flyway |
+| `web/` | React 19, TypeScript, Vite 8, served by nginx |
+| `mobile/android/` | Kotlin, Jetpack Compose |
+| `mobile/ios/` | Swift, SwiftUI |
+| `docs/` | Documentation in five languages |
+| `.github/` | CI, CodeQL, releases, Dependabot |

@@ -1,0 +1,80 @@
+# Production: released images behind automatic HTTPS.
+#   docker compose -f compose.prod.yaml up -d
+name: todolist-prod
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: todolist
+      POSTGRES_USER: todolist
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todolist -d todolist"]
+      interval: 5s
+      retries: 20
+
+  api:
+    image: ghcr.io/tranvanmanh9325/todolist-api:${TAG:?set TAG to a released version}
+    restart: always
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_ID:-}
+      COOKIE_SECURE: "true"
+      API_DOCS_ENABLED: "false"
+      MAIL_HOST: ${MAIL_HOST:?required}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:?required}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?required}
+      MAIL_SMTP_AUTH: "true"
+      MAIL_SMTP_STARTTLS: "true"
+      MAIL_FROM: ${MAIL_FROM:?required}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/tranvanmanh9325/todolist-web:${TAG}
+    restart: always
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      # Docker's default address pool, where the caddy container lives.
+      TRUSTED_PROXY: 172.16.0.0/12
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?required}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+
+  backup:
+    image: postgres:18-alpine
+    profiles: [backup]
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    command: sh -c 'pg_dump -h db -U todolist -Fc todolist > /backups/todolist-$$(date +%Y%m%d-%H%M%S).dump'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy-data:
