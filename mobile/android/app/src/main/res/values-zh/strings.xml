@@ -86,6 +86,11 @@
     <string name="settings_deleteAccount">删除账户</string>
     <string name="settings_deleteConfirm">删除账户及所有数据？此操作无法撤销。</string>
     <string name="common_save">保存</string>
+    <string name="common_clear">清除</string>
+    <string name="calendar_previous">上个月</string>
+    <string name="calendar_next">下个月</string>
+    <string name="time_hour">小时</string>
+    <string name="time_minute">分钟</string>
     <string name="common_cancel">取消</string>
     <string name="common_saved">已保存</string>
     <string name="common_loading">加载中…</string>

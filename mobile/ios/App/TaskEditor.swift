@@ -2,8 +2,11 @@ import SwiftUI
 import TodoKit
 
 struct TaskEditor: View {
+    private enum Picking { case date, time }
+
     let task: TodoTask?
     @State private var input: TaskInput
+    @State private var picking: Picking?
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -22,31 +25,30 @@ struct TaskEditor: View {
                 ), axis: .vertical)
 
                 Section {
-                    Toggle("task.date", isOn: hasDate)
-                    if input.dueDate != nil {
-                        DatePicker("task.date", selection: date, displayedComponents: .date)
-                        Toggle("task.time", isOn: hasTime)
-                        if input.dueTime != nil {
-                            DatePicker("task.time", selection: time, displayedComponents: .hourAndMinute)
-                            Picker("task.reminder", selection: $input.reminderMinutes) {
-                                Text("task.none").tag(Int?.none)
-                                Text("task.atTime").tag(Int?.some(0))
-                                ForEach([10, 30, 60, 120, 1440], id: \.self) { Text("task.minutesBefore \($0)").tag(Int?.some($0)) }
+                    Toggle("task.date", isOn: hasDate).toggleStyle(GlassToggleStyle())
+                    if let dueDate = input.dueDate {
+                        ValueRow(title: "task.date", value: displayDate(dueDate), open: picking == .date) { toggle(.date) }
+                        if picking == .date {
+                            GlassCalendar(day: Binding(get: { input.dueDate ?? dueDate }, set: { input.dueDate = $0 }))
+                        }
+                        Toggle("task.time", isOn: hasTime).toggleStyle(GlassToggleStyle())
+                        if let dueTime = input.dueTime {
+                            ValueRow(title: "task.time", value: String(dueTime.prefix(5)), open: picking == .time) { toggle(.time) }
+                            if picking == .time {
+                                GlassTimeWheel(time: Binding(get: { input.dueTime ?? dueTime }, set: { input.dueTime = $0 }))
                             }
+                            GlassSelect(title: "task.reminder", selection: $input.reminderMinutes, choices: reminders)
                         }
-                        Picker("task.repeat", selection: $input.repeatRule) {
-                            ForEach(RepeatRule.allCases, id: \.self) { Text(LocalizedStringKey("repeat.\($0.rawValue)")).tag($0) }
-                        }
+                        GlassSelect(title: "task.repeat", selection: $input.repeatRule, choices: RepeatRule.allCases.map {
+                            Choice(value: $0, label: Text(LocalizedStringKey("repeat.\($0.rawValue)")))
+                        })
                     }
                 }
 
-                Picker("task.priority", selection: $input.priority) {
-                    ForEach(1...4, id: \.self) { Text(verbatim: "P\($0)").tag($0) }
-                }
-                Picker("task.project", selection: $input.projectId) {
-                    Text("nav.inbox").tag(Int?.none)
-                    ForEach(model.projects) { Text($0.name).tag(Int?.some($0.id)) }
-                }
+                GlassSelect(title: "task.priority", selection: $input.priority, choices: (1...4).map {
+                    Choice(value: $0, label: Text(verbatim: "P\($0)"), icon: Image(systemName: "flag.fill"), iconTint: priorityTone($0))
+                })
+                GlassSelect(title: "task.project", selection: $input.projectId, choices: projectChoices)
             }
             .onAurora()
             .toolbar {
@@ -62,6 +64,22 @@ struct TaskEditor: View {
                 }
             }
         }
+    }
+
+    private func toggle(_ target: Picking) {
+        withAnimation(.snappy) { picking = picking == target ? nil : target }
+    }
+
+    private var reminders: [Choice<Int?>] {
+        [Choice<Int?>(value: nil, label: Text("task.none")), Choice<Int?>(value: 0, label: Text("task.atTime"))]
+            + [10, 30, 60, 120, 1440].map { Choice<Int?>(value: $0, label: Text("task.minutesBefore \($0)")) }
+    }
+
+    private var projectChoices: [Choice<Int?>] {
+        [Choice<Int?>(value: nil, label: Text("nav.inbox"), icon: Image(systemName: "tray"))]
+            + model.projects.map {
+                Choice<Int?>(value: $0.id, label: Text(verbatim: $0.name), icon: Image(systemName: "circle.fill"), iconTint: Color(hex: $0.color))
+            }
     }
 
     private var hasDate: Binding<Bool> {
@@ -80,19 +98,5 @@ struct TaskEditor: View {
             input.dueTime = on ? "09:00" : nil
             if !on { input.reminderMinutes = nil }
         })
-    }
-
-    private var date: Binding<Date> {
-        Binding(get: { input.dueDate.flatMap { Dates.parse($0) } ?? Date() }, set: { input.dueDate = Dates.day($0) })
-    }
-
-    private var time: Binding<Date> {
-        Binding(
-            get: { input.dueDate.flatMap { Dates.parse($0, time: input.dueTime) } ?? Date() },
-            set: {
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: $0)
-                input.dueTime = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
-            }
-        )
     }
 }

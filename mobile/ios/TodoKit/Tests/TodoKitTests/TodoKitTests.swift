@@ -78,3 +78,23 @@ private let session = Data(#"{"accessToken":"a","refreshToken":"next","user":{"i
         }
     }
 }
+
+@Suite struct MonthGridTests {
+    @Test func weeksStartOnTheCalendarsFirstWeekday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        // 1 December 2026 is a Tuesday.
+        let december = try #require(Dates.parse("2026-12-15", calendar: calendar))
+
+        calendar.firstWeekday = 2
+        let monday = MonthGrid.cells(for: december, calendar: calendar)
+        #expect(monday.count == 35)
+        #expect(monday[1].map { Dates.day($0, calendar: calendar) } == "2026-12-01")
+
+        calendar.firstWeekday = 1
+        let sunday = MonthGrid.cells(for: december, calendar: calendar)
+        #expect(sunday.compactMap { $0 }.count == 31)
+        #expect(sunday.count % 7 == 0)
+        #expect(sunday[2].map { Dates.day($0, calendar: calendar) } == "2026-12-01")
+    }
+}
