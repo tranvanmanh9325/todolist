@@ -13,8 +13,6 @@ settings:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    # The asset catalog holds only images; there is no app icon set yet.
-    ASSETCATALOG_COMPILER_APPICON_NAME: ""
     # Override for release: xcodebuild ... API_URL=https://todo.example.com
     API_URL: "http://localhost:5173"
     # An OAuth client of type iOS; without it the Google button is not shown.
@@ -26,6 +24,10 @@ targets:
     sources: [App]
     dependencies:
       - package: TodoKit
+    settings:
+      base:
+        # The asset catalog holds only images; XcodeGen's default expects an app icon set.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
     info:
       path: App/Info.plist
       properties:
