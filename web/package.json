@@ -13,7 +13,7 @@
     "check": "npm run lint && npm run typecheck && npm test && vite build"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5",
+    "@fontsource-variable/inter": "^6",
     "@tanstack/react-query": "^5.109.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
