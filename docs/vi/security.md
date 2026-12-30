@@ -2,6 +2,7 @@
 
 - **Mật khẩu**: BCrypt (cost 12); 8–72 ký tự gồm chữ hoa, chữ thường và số.
 - **Phiên**: JWT HS256 ngắn hạn; refresh token xoay vòng, chỉ lưu mã băm SHA-256. Đổi hoặc đặt lại mật khẩu sẽ thu hồi mọi refresh token.
+- **CSRF**: request mang cookie refresh phải gửi kèm `X-Client: web`, header mà trang khác nguồn không thể thêm nếu không qua CORS preflight; cookie cũng là `SameSite=Strict`.
 - **Lưu token**: web giữ access token trong bộ nhớ và refresh token trong cookie HttpOnly; Android mã hóa bằng khóa Keystore; iOS dùng Keychain.
 - **Đặt lại mật khẩu**: mã 6 số, được băm, sống 10 phút, tối đa 5 lần thử, cách 60 giây giữa hai email; sau đó cấp reset token dùng một lần. Phản hồi giống nhau dù tài khoản có tồn tại hay không.
 - **Giới hạn tần suất**: 20 yêu cầu mỗi phút cho mỗi IP và mỗi endpoint đăng nhập/đặt lại.

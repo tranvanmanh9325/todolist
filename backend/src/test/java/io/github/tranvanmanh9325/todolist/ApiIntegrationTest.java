@@ -103,6 +103,18 @@ class ApiIntegrationTest {
   }
 
   @Test
+  void theRefreshCookieIsUselessWithoutTheClientHeader() throws Exception {
+    var cookie = send(post("/api/v1/auth/register").header("X-Client", "web"), null,
+        "{\"name\":\"a\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(newEmail(), PASSWORD))
+        .andReturn().getResponse().getCookie("refresh_token");
+
+    send(post("/api/v1/auth/refresh").cookie(cookie), null, "{}").andExpect(status().isForbidden());
+    send(post("/api/v1/auth/logout").cookie(cookie), null, "{}").andExpect(status().isForbidden());
+    send(post("/api/v1/auth/refresh").cookie(cookie).header("X-Client", "web"), null, "{}")
+        .andExpect(status().isOk());
+  }
+
+  @Test
   void googleSignInLocksOutWhoeverPreRegisteredTheAddress() throws Exception {
     String email = newEmail();
     String squatter = "{\"refreshToken\":\"%s\"}".formatted((String) read(register(email), "$.refreshToken"));

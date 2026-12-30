@@ -11,6 +11,8 @@ FROM source AS build
 RUN mvn -B -q package -DskipTests && java -Djarmode=tools -jar target/app.jar extract --layers --destination extracted
 
 FROM eclipse-temurin:25-jre-alpine
+# Base image tags lag behind Alpine security fixes.
+RUN apk upgrade --no-cache
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=build /app/extracted/dependencies/ ./

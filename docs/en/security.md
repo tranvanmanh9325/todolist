@@ -2,6 +2,7 @@
 
 - **Passwords**: BCrypt (cost 12); 8–72 characters with upper case, lower case and a digit.
 - **Sessions**: short-lived HS256 JWT; rotating refresh tokens stored only as SHA-256 hashes. A password change or reset revokes all refresh tokens.
+- **CSRF**: a request carrying the refresh cookie must also send `X-Client: web`, which another origin cannot add without a CORS preflight; the cookie is `SameSite=Strict` too.
 - **Token storage**: web keeps the access token in memory and the refresh token in an HttpOnly cookie; Android encrypts it with a Keystore key; iOS uses the Keychain.
 - **Password reset**: 6-digit code, hashed, 10 minutes, 5 attempts, 60 s between emails; then a single-use reset token. The answer is the same whether or not the account exists.
 - **Rate limit**: 20 requests per minute per client IP and sign-in/reset endpoint.

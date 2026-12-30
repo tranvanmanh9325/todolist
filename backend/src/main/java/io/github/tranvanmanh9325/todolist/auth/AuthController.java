@@ -33,7 +33,7 @@ import org.springframework.web.util.WebUtils;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-  private static final String COOKIE = "refresh_token";
+  public static final String COOKIE = "refresh_token";
   private static final String COOKIE_PATH = "/api/v1/auth";
 
   record RegisterRequest(
