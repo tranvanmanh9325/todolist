@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -67,6 +68,7 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import io.github.tranvanmanh9325.todolist.R
 import io.github.tranvanmanh9325.todolist.data.Task
 import io.github.tranvanmanh9325.todolist.domain.TaskView
+import io.github.tranvanmanh9325.todolist.domain.countdown
 import io.github.tranvanmanh9325.todolist.domain.select
 
 private fun TaskView.label() = when (this) {
@@ -117,6 +119,7 @@ fun TasksScreen(model: TasksViewModel) {
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refresh() }
     val visible = model.tasks.select(view, query, projectId)
+    val locale = rememberUiLocale()
 
     // The aurora and the list are captured together, so the floating bars refract whatever scrolls under them.
     val backdrop = rememberLayerBackdrop()
@@ -126,7 +129,7 @@ fun TasksScreen(model: TasksViewModel) {
             Aurora()
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = WindowInsets.safeDrawing.asPaddingValues().plus(top = 84.dp, bottom = 116.dp),
+                contentPadding = WindowInsets.safeDrawing.asPaddingValues().plus(top = 84.dp, bottom = if (model.focus.timer == null) 172.dp else 310.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item {
@@ -152,6 +155,9 @@ fun TasksScreen(model: TasksViewModel) {
                             }
                         }
                     }
+                }
+                if (view == TaskView.TODAY && projectId == null && query.isBlank()) {
+                    item { FocusStats(model.focusDays, locale) { model.focus.start(null, "", null) } }
                 }
                 if (model.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 model.error?.let { item { Text(errorText(it), color = MaterialTheme.colorScheme.error) } }
@@ -181,9 +187,15 @@ fun TasksScreen(model: TasksViewModel) {
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
                             Text(task.title, fontWeight = FontWeight.Medium, textDecoration = if (done) TextDecoration.LineThrough else null)
-                            val meta = listOfNotNull(task.dueDate, task.dueTime?.take(5), if (task.priority < 4) "P${task.priority}" else null)
+                            val left = if (done) null else task.dueDate?.let { countdown(it, task.dueTime) }?.text(locale)
+                            val meta = listOfNotNull(task.dueDate, task.dueTime?.take(5), left, if (task.priority < 4) "P${task.priority}" else null)
                             if (meta.isNotEmpty()) {
                                 Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        if (!done) {
+                            IconButton(onClick = { model.focus.start(task.id, task.title, task.durationMinutes) }) {
+                                Icon(Icons.Default.PlayArrow, stringResource(R.string.focus_start))
                             }
                         }
                         IconButton(onClick = { model.delete(task) }) { Icon(Icons.Default.Delete, stringResource(R.string.task_delete)) }
@@ -221,6 +233,7 @@ fun TasksScreen(model: TasksViewModel) {
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            FocusBar(model.focus, Modifier.fillMaxWidth())
             GlossyButton("＋ ${stringResource(R.string.nav_addTask)}", onClick = { editing = Editing(null) })
             Row(Modifier.fillMaxWidth().glass(backdrop, CircleShape).padding(6.dp)) {
                 TaskView.entries.forEach { entry ->

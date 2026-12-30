@@ -19,6 +19,7 @@
 | `GET, PUT, DELETE /tasks/{id}` | 개별 작업. `PUT`은 편집 가능한 모든 필드를 교체 |
 | `POST /tasks/{id}/complete\|reopen\|archive\|unarchive\|duplicate` | 동작 |
 | `GET, POST /tasks/{id}/comments`, `DELETE .../{commentId}` | 댓글 |
+| `GET /focus-sessions?from=yyyy-mm-dd`, `POST /focus-sessions` | 일별 집중 시간(분); 세션 기록 |
 
 ## 작업 본문
 ```json

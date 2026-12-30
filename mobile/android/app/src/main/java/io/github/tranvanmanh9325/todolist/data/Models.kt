@@ -41,6 +41,12 @@ data class Task(
 }
 
 @Serializable
+data class DailyFocus(val day: String, val minutes: Long, val sessions: Long)
+
+@Serializable
+data class FocusInput(val taskId: Long?, val minutes: Int, val day: String)
+
+@Serializable
 data class Project(val id: Long, val name: String, val color: String)
 
 @Serializable

@@ -1,9 +1,18 @@
-import { useProjects, useTasks } from '../../api/hooks';
+import { useFocusDays, useProjects, useTasks } from '../../api/hooks';
 import { useI18n } from '../../i18n';
-import { isoDate } from '../../lib/dates';
+import { addDays, isoDate, parseDate } from '../../lib/dates';
+import { useFocus } from '../focus/context';
+import { DEFAULT_FOCUS_MINUTES } from '../../lib/focus';
 
 export function OverviewPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const focus = useFocus();
+  const days = useFocusDays(addDays(-6));
+  const week = [-6, -5, -4, -3, -2, -1, 0].map((offset) => {
+    const day = addDays(offset);
+    return { day, minutes: days.data?.find((d) => d.day === day)?.minutes ?? 0 };
+  });
+  const best = Math.max(...week.map((d) => d.minutes), 1);
   const tasks = useTasks();
   const projects = useProjects();
   const all = tasks.data ?? [];
@@ -28,6 +37,22 @@ export function OverviewPage() {
           <div key={key}><dt>{t(key)}</dt><dd>{value}</dd></div>
         ))}
       </dl>
+      <div className="focus-head">
+        <h2>{t('focus.stats')}</h2>
+        <button type="button" className="primary" onClick={() => focus.start()}>
+          {t('focus.startFor', { n: DEFAULT_FOCUS_MINUTES })}
+        </button>
+      </div>
+      <p className="muted">{t('focus.summary', { today: week[6]?.minutes ?? 0, week: week.reduce((sum, d) => sum + d.minutes, 0) })}</p>
+      <ul className="focus-week card">
+        {week.map(({ day, minutes }) => (
+          <li key={day} aria-label={`${parseDate(day).toLocaleDateString(language, { weekday: 'long' })}: ${t('task.minutes', { n: minutes })}`}>
+            <span aria-hidden="true">{minutes || ''}</span>
+            <i style={{ height: `${(minutes / best) * 100}%` }} />
+            <span aria-hidden="true">{parseDate(day).toLocaleDateString(language, { weekday: 'short' })}</span>
+          </li>
+        ))}
+      </ul>
       <h2>{t('overview.byProject')}</h2>
       {groups.length === 0 && <p className="muted">{t('empty.none')}</p>}
       <ul className="bars card">

@@ -19,6 +19,7 @@ Gửi `Authorization: Bearer <accessToken>` (hiệu lực 15 phút). Refresh tok
 | `GET, PUT, DELETE /tasks/{id}` | Một công việc. `PUT` thay toàn bộ trường sửa được |
 | `POST /tasks/{id}/complete\|reopen\|archive\|unarchive\|duplicate` | Thao tác |
 | `GET, POST /tasks/{id}/comments`, `DELETE .../{commentId}` | Bình luận |
+| `GET /focus-sessions?from=yyyy-mm-dd`, `POST /focus-sessions` | Số phút tập trung theo ngày; ghi một phiên |
 
 ## Nội dung công việc
 ```json

@@ -479,3 +479,25 @@ button.add-task:not(.nav-item) { display: flex; align-items: center; gap: 0.4rem
   .check::before { border-color: ButtonText; }
   .check[aria-checked='true'] { color: ButtonText; }
 }
+
+/* Focus timer */
+.countdown { font-variant-numeric: tabular-nums; padding: 0 0.5rem; border-radius: 999px; background: var(--fill); }
+.countdown.overdue { color: var(--accent-text); }
+.focus-bar { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+  width: min(22rem, calc(100vw - 2rem)); padding: 0.8rem 0.9rem; border-radius: 24px; animation: rise 0.35s ease both; }
+.focus-ring { display: grid; place-items: center; width: 4.4rem; aspect-ratio: 1; border-radius: 50%; flex: none;
+  background: radial-gradient(closest-side, var(--solid) 82%, transparent 83%),
+    conic-gradient(var(--accent) calc(var(--done) * 1turn), var(--fill) 0); }
+.focus-ring span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.focus-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.focus-sound { flex-basis: 100%; display: flex; align-items: flex-end; gap: 0.75rem; }
+.focus-sound .control { flex: 1; }
+.focus-sound input { flex: 1; accent-color: var(--accent); min-height: 2.5rem; }
+.focus-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.focus-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; padding: 1rem; list-style: none; }
+.focus-week li { display: grid; grid-template-rows: 1.4rem 7rem 1.4rem; justify-items: center; align-items: end; font-size: 0.8rem; color: var(--muted); }
+.focus-week i { width: 60%; min-height: 4px; border-radius: 999px; background: linear-gradient(180deg, var(--accent-2), var(--accent)); }
+@media (max-width: 800px) { .focus-bar { bottom: 6rem; } }
+
+/* Room to scroll the last task above the floating timer. */
+.app:has(+ .focus-bar) .content { padding-bottom: 16rem; }

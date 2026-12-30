@@ -105,4 +105,20 @@
     <string name="error_RATE_LIMITED">試行回数が多すぎます。1分お待ちください。</string>
     <string name="error_VALIDATION_FAILED">入力内容をご確認ください</string>
     <string name="error_CONFLICT">すでに存在するか、変更されました</string>
+    <string name="focus_title">集中</string>
+    <string name="focus_break">休憩</string>
+    <string name="focus_start">集中を開始</string>
+    <string name="focus_startFor">%1$d分集中する</string>
+    <string name="focus_pause">一時停止</string>
+    <string name="focus_resume">再開</string>
+    <string name="focus_stop">停止</string>
+    <string name="focus_done">集中セッションが完了しました</string>
+    <string name="focus_breakDone">休憩が終わりました</string>
+    <string name="focus_sound">環境音</string>
+    <string name="focus_stats">集中時間</string>
+    <string name="focus_summary">今日：%1$d分 · 過去7日間：%2$d分</string>
+    <string name="sound_off">オフ</string>
+    <string name="sound_rain">雨音</string>
+    <string name="sound_brown">ブラウンノイズ</string>
+    <string name="sound_white">ホワイトノイズ</string>
 </resources>

@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, CalendarDays, Copy, Flag, MessageSquare, Pencil, Repeat, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarDays, Copy, Flag, MessageSquare, Pencil, Repeat, Timer, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from 'react-aria-components';
 import { useProjects, useTaskActions } from '../../api/hooks';
@@ -8,6 +8,8 @@ import { useConfirm } from '../../components/ui/Confirm';
 import { Hint } from '../../components/ui/Hint';
 import { useI18n } from '../../i18n';
 import { dueTone, parseDate } from '../../lib/dates';
+import { countdown } from '../../lib/focus';
+import { useFocus, useNow } from '../focus/context';
 import { Comments } from './Comments';
 import { TaskForm } from './TaskForm';
 
@@ -19,6 +21,9 @@ export function TaskItem({ task }: { task: Task }) {
   const [editing, setEditing] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const done = task.completedAt !== null;
+  const focus = useFocus();
+  const now = useNow(30_000, !done && task.dueDate !== null);
+  const left = !done && task.dueDate ? countdown(task.dueDate, task.dueTime, language, new Date(now)) : null;
   const project = projects.data?.find((p) => p.id === task.projectId);
   const due = task.dueDate
     ? parseDate(task.dueDate).toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' })
@@ -57,6 +62,7 @@ export function TaskItem({ task }: { task: Task }) {
               <CalendarDays size={13} /> {due}{task.dueTime && ` ${task.dueTime.slice(0, 5)}`}
             </span>
           )}
+          {left && task.dueDate && <span className={`countdown ${dueTone(task.dueDate)}`}>{left}</span>}
           {task.repeatRule !== 'NONE' && <span><Repeat size={13} /> {t(`repeat.${task.repeatRule}`)}</span>}
           {task.priority < 4 && <span className={`p${task.priority}`}><Flag size={13} /> P{task.priority}</span>}
           <span className="project-tag">
@@ -66,6 +72,7 @@ export function TaskItem({ task }: { task: Task }) {
         </span>
       </div>
       <div className="task-actions">
+        {!task.archivedAt && !done && iconButton(t('focus.start'), Timer, () => focus.start(task))}
         {!task.archivedAt && iconButton(t('task.edit'), Pencil, () => setEditing(true))}
         {iconButton(t('task.comments'), MessageSquare, () => setCommenting(true))}
         {!task.archivedAt && iconButton(t('task.duplicate'), Copy, () => action.mutate({ id: task.id, verb: 'duplicate' }))}

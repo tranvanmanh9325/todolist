@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/Toast';
 import { errorKey, useI18n } from '../i18n';
 import { api } from './client';
-import type { Comment, Project, Task, TaskInput } from './types';
+import type { Comment, DailyFocus, Project, Task, TaskInput } from './types';
 
 export const useTasks = (archived = false) =>
   useQuery({
@@ -12,6 +12,9 @@ export const useTasks = (archived = false) =>
 
 export const useProjects = () =>
   useQuery({ queryKey: ['projects'], queryFn: () => api<Project[]>('/projects') });
+
+export const useFocusDays = (from: string) =>
+  useQuery({ queryKey: ['focus', from], queryFn: () => api<DailyFocus[]>(`/focus-sessions?from=${from}`) });
 
 export const useComments = (taskId: number) =>
   useQuery({ queryKey: ['comments', taskId], queryFn: () => api<Comment[]>(`/tasks/${taskId}/comments`) });
@@ -42,6 +45,13 @@ export function useProjectActions() {
   return {
     create: useWrite((input: Omit<Project, 'id'>) => api<Project>('/projects', 'POST', input), 'projects'),
     remove: useWrite((id: number) => api<void>(`/projects/${id}`, 'DELETE'), 'projects', 'tasks'),
+  };
+}
+
+export function useFocusActions() {
+  return {
+    record: useWrite((session: { taskId: number | null; minutes: number; day: string }) =>
+      api<void>('/focus-sessions', 'POST', session), 'focus'),
   };
 }
 

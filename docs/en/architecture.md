@@ -21,11 +21,13 @@ erDiagram
   users ||--o{ refresh_tokens : has
   users ||--o| password_resets : has
   projects |o--o{ tasks : groups
+  users ||--o{ focus_sessions : records
+  tasks |o--o{ focus_sessions : times
   tasks ||--o{ comments : has
 ```
 
 ## Code layout
-- **Backend** is packaged by feature: `auth`, `user`, `project`, `task`, plus `security` and `common`. Flyway owns the schema; Hibernate only validates it.
+- **Backend** is packaged by feature: `auth`, `user`, `project`, `task`, `focus`, plus `security` and `common`. Flyway owns the schema; Hibernate only validates it.
 - **Web**: `api` (HTTP client, query hooks), `auth`, `features`, `i18n`, `components`. Server state lives in TanStack Query.
 - **Android**: `data`, `domain`, `ui`, `reminders`; single activity, unidirectional state in view models.
 - **iOS**: `TodoKit` (portable logic, tested on Linux) and `App` (SwiftUI).

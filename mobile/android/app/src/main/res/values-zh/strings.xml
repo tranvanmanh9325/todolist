@@ -105,4 +105,20 @@
     <string name="error_RATE_LIMITED">尝试次数过多，请稍后再试。</string>
     <string name="error_VALIDATION_FAILED">请检查输入内容</string>
     <string name="error_CONFLICT">已存在或刚被修改</string>
+    <string name="focus_title">专注</string>
+    <string name="focus_break">休息</string>
+    <string name="focus_start">开始专注</string>
+    <string name="focus_startFor">专注 %1$d 分钟</string>
+    <string name="focus_pause">暂停</string>
+    <string name="focus_resume">继续</string>
+    <string name="focus_stop">停止</string>
+    <string name="focus_done">专注时段已完成</string>
+    <string name="focus_breakDone">休息结束</string>
+    <string name="focus_sound">环境音</string>
+    <string name="focus_stats">专注时间</string>
+    <string name="focus_summary">今天：%1$d 分钟 · 最近 7 天：%2$d 分钟</string>
+    <string name="sound_off">关闭</string>
+    <string name="sound_rain">雨声</string>
+    <string name="sound_brown">棕噪音</string>
+    <string name="sound_white">白噪音</string>
 </resources>

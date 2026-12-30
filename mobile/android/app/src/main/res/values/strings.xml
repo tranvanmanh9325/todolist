@@ -105,4 +105,20 @@
     <string name="error_RATE_LIMITED">Too many attempts. Wait a minute.</string>
     <string name="error_VALIDATION_FAILED">Please check the values you entered</string>
     <string name="error_CONFLICT">That already exists or was just changed</string>
+    <string name="focus_title">Focus</string>
+    <string name="focus_break">Break</string>
+    <string name="focus_start">Start focus</string>
+    <string name="focus_startFor">Focus for %1$d min</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_stop">Stop</string>
+    <string name="focus_done">Focus session finished</string>
+    <string name="focus_breakDone">Break is over</string>
+    <string name="focus_sound">Ambient sound</string>
+    <string name="focus_stats">Focus time</string>
+    <string name="focus_summary">Today: %1$d min · Last 7 days: %2$d min</string>
+    <string name="sound_off">Off</string>
+    <string name="sound_rain">Rain</string>
+    <string name="sound_brown">Brown noise</string>
+    <string name="sound_white">White noise</string>
 </resources>

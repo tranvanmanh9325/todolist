@@ -4,7 +4,7 @@ import TodoKit
 /// The app's own dropdowns, calendar, time wheel, switch and dialog, drawn in Liquid Glass.
 
 /// Locale for dates, matching the language the strings are shown in.
-private var uiLocale: Locale {
+var uiLocale: Locale {
     let language = Bundle.main.preferredLocalizations.first ?? "en"
     let device = Locale.current
     let matches = device.language.languageCode?.identifier == Locale(identifier: language).language.languageCode?.identifier

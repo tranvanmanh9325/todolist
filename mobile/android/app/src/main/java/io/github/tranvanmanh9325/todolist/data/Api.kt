@@ -7,6 +7,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /** Unauthenticated endpoints, served by a client without the token interceptor. */
 interface AuthApi {
@@ -26,6 +27,8 @@ interface TodoApi {
     @POST("api/v1/tasks/{id}/complete") suspend fun complete(@Path("id") id: Long): Task
     @POST("api/v1/tasks/{id}/reopen") suspend fun reopen(@Path("id") id: Long): Task
     @DELETE("api/v1/tasks/{id}") suspend fun delete(@Path("id") id: Long): Response<Unit>
+    @GET("api/v1/focus-sessions") suspend fun focusDays(@Query("from") from: String): List<DailyFocus>
+    @POST("api/v1/focus-sessions") suspend fun recordFocus(@Body body: FocusInput): Response<Unit>
     @GET("api/v1/projects") suspend fun projects(): List<Project>
     @POST("api/v1/projects") suspend fun createProject(@Body body: ProjectInput): Project
     @DELETE("api/v1/me") suspend fun deleteAccount(): Response<Unit>

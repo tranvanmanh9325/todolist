@@ -21,11 +21,13 @@ erDiagram
   users ||--o{ refresh_tokens : has
   users ||--o| password_resets : has
   projects |o--o{ tasks : groups
+  users ||--o{ focus_sessions : records
+  tasks |o--o{ focus_sessions : times
   tasks ||--o{ comments : has
 ```
 
 ## Tổ chức mã nguồn
-- **Backend** chia theo tính năng: `auth`, `user`, `project`, `task`, cùng `security` và `common`. Flyway quản lý lược đồ; Hibernate chỉ kiểm tra.
+- **Backend** chia theo tính năng: `auth`, `user`, `project`, `task`, `focus`, cùng `security` và `common`. Flyway quản lý lược đồ; Hibernate chỉ kiểm tra.
 - **Web**: `api` (HTTP client, query hooks), `auth`, `features`, `i18n`, `components`. Dữ liệu máy chủ do TanStack Query quản lý.
 - **Android**: `data`, `domain`, `ui`, `reminders`; một activity, trạng thái một chiều trong view model.
 - **iOS**: `TodoKit` (logic độc lập nền tảng, test trên Linux) và `App` (SwiftUI).

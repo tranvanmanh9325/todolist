@@ -19,6 +19,7 @@ Send `Authorization: Bearer <accessToken>` (valid 15 minutes). A refresh token (
 | `GET, PUT, DELETE /tasks/{id}` | One task. `PUT` replaces all editable fields |
 | `POST /tasks/{id}/complete\|reopen\|archive\|unarchive\|duplicate` | Actions |
 | `GET, POST /tasks/{id}/comments`, `DELETE .../{commentId}` | Comments |
+| `GET /focus-sessions?from=yyyy-mm-dd`, `POST /focus-sessions` | Focus minutes per day; record a session |
 
 ## Task body
 ```json
