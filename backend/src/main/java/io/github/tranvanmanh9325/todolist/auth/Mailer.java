@@ -24,13 +24,12 @@ public class Mailer {
 
   /** Asynchronous so response time does not reveal whether an account exists. */
   @Async
-  public void sendResetCode(String to, String code) {
+  public void sendResetCode(String to, String code, MailLanguage language) {
     SimpleMailMessage message = new SimpleMailMessage();
     message.setFrom(properties.mailFrom());
     message.setTo(to);
-    message.setSubject("Your To-Do List password reset code");
-    message.setText("Your verification code is " + code + "\nIt expires in 10 minutes. "
-        + "If you did not ask for it, ignore this email.");
+    message.setSubject(language.subject());
+    message.setText(language.body(code));
     try {
       sender.send(message);
     } catch (MailException e) {

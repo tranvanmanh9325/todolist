@@ -88,6 +88,7 @@ export const ja: Record<MessageKey, string> = {
   "project.deleteConfirm": "このプロジェクトを削除しますか？タスクはインボックスに移動します。",
   "settings.profile": "プロフィール",
   "settings.language": "言語",
+  "settings.languageAuto": "自動",
   "settings.notifications": "ブラウザ通知",
   "settings.enable": "有効にする",
   "settings.enabled": "有効",

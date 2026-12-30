@@ -8,6 +8,7 @@ import { SettingsPage } from './features/pages/SettingsPage';
 import { TasksPage } from './features/pages/TasksPage';
 import type { ViewId } from './features/tasks/views';
 import { useI18n } from './i18n';
+import { useGlassLight } from './lib/glass';
 
 /** Route guard for both sides: signed-in users skip the login pages and guests cannot enter the app. */
 function Guard({ signedIn }: { signedIn: boolean }) {
@@ -21,6 +22,7 @@ function Guard({ signedIn }: { signedIn: boolean }) {
 const VIEWS: ViewId[] = ['inbox', 'today', 'upcoming', 'search', 'completed', 'archive'];
 
 export function App() {
+  useGlassLight();
   return (
     <Routes>
       <Route element={<Guard signedIn={false} />}>

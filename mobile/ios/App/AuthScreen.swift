@@ -37,14 +37,21 @@ struct AuthScreen: View {
                     if step == .forgotCode { Text("auth.codeSent") }
                     if step == .register || step == .forgotPassword { Text("auth.passwordHint") }
                 }
+                .listRowBackground(Rectangle().fill(.regularMaterial))
 
                 if let code = model.errorCode {
                     Text(LocalizedStringKey("error.\(code)")).foregroundStyle(.red)
                 }
 
                 Section {
-                    Button(primaryTitle) { Task { await submit() } }
+                    Button { Task { await submit() } } label: { Text(primaryTitle).frame(maxWidth: .infinity) }
+                        .primaryGlassButton()
                         .disabled(model.busy)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                Section {
                     if step == .login {
                         Button("auth.forgot") { go(.forgotEmail) }
                         Button("auth.signUp") { go(.register) }
@@ -52,7 +59,9 @@ struct AuthScreen: View {
                         Button("auth.back") { go(.login) }
                     }
                 }
+                .listRowBackground(Rectangle().fill(.regularMaterial))
             }
+            .onAurora()
             .navigationTitle(title)
         }
     }

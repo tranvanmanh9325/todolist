@@ -39,3 +39,12 @@ erDiagram
 | Ngày giờ hạn không kèm múi giờ | "9:00 thứ Sáu" là giờ địa phương ở mọi nơi | Không lên lịch xuyên múi giờ |
 | Lọc danh sách ở phía client | Chuyển màn hình tức thì, API đơn giản | Tài khoản rất lớn cần phân trang |
 | Công việc lặp tạo bản kế tiếp khi hoàn thành | Giữ lịch sử; không cần bộ lập lịch | Lặp hằng tháng từ ngày 31 sẽ trôi về ngày 28 |
+
+## Hệ thống thiết kế: Liquid Glass
+
+- Kính dùng cho lớp chức năng (sidebar, thanh tab, hộp thoại, nút). Dòng công việc dùng chất liệu đục hơn để chữ dễ đọc.
+- **Web**: biến thiết kế ở `web/src/styles.css`. Khúc xạ viền (SVG displacement, `web/src/lib/glass.ts`) chỉ chạy trên Chromium; Safari và Firefox hiển thị lớp mờ.
+- **iOS**: dùng `glassEffect` của hệ thống trên iOS 26, iOS 18 dùng material thay thế (`App/Glass.swift`).
+- **Android**: thư viện Backdrop (`ui/Glass.kt`). Làm mờ cần Android 12, khúc xạ cần Android 13; bản cũ hơn dùng tấm gần như đục.
+- **Trợ năng**: web tuân theo giảm trong suốt, tăng tương phản, giảm chuyển động và forced colors; iOS tuân theo Reduce Transparency.
+- **Ngôn ngữ**: mọi client tự theo ngôn ngữ của trình duyệt hoặc thiết bị (Anh, Việt, Trung giản thể, Hàn, Nhật), không có thì dùng tiếng Anh; web cho phép chọn tay. Email đặt lại mật khẩu theo `Accept-Language`.

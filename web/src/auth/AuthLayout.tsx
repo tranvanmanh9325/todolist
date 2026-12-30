@@ -1,13 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Logo } from '../components/Logo';
-import { languages, useI18n, type Language } from '../i18n';
+import { languages, useI18n, type Preference } from '../i18n';
 
 const slides = [1, 2, 3, 4, 5].map((n) => `/login${n}.png`);
 
 export function LanguageSelect() {
-  const { language, setLanguage, t } = useI18n();
+  const { preference, setPreference, t } = useI18n();
   return (
-    <select aria-label={t('settings.language')} value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+    <select aria-label={t('settings.language')} value={preference} onChange={(e) => setPreference(e.target.value as Preference)}>
+      <option value="auto">{t('settings.languageAuto')}</option>
       {Object.entries(languages).map(([code, name]) => (
         <option key={code} value={code}>{name}</option>
       ))}
@@ -22,8 +23,10 @@ function Slider() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <div className="slider">
-      <img src={slides[current]} alt="" />
+    <div className="slider tilt">
+      <div className="stage glass spot">
+        <img src={slides[current]} alt="" />
+      </div>
       <div className="dots">
         {slides.map((slide, i) => (
           <button key={slide} type="button" aria-label={`${i + 1}`} aria-current={i === current} onClick={() => setCurrent(i)} />
@@ -41,7 +44,7 @@ export function AuthLayout({ title, hint, children }: { title: string; hint?: st
           <Logo />
           <LanguageSelect />
         </header>
-        <div className="auth-content">
+        <div className="auth-content glass spot">
           <h1>{title}</h1>
           {hint && <p className="muted">{hint}</p>}
           {children}

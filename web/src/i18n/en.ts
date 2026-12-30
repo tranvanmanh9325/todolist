@@ -86,6 +86,7 @@ export const en = {
   "project.deleteConfirm": "Delete this project? Its tasks move to the inbox.",
   "settings.profile": "Profile",
   "settings.language": "Language",
+  "settings.languageAuto": "Automatic",
   "settings.notifications": "Browser reminders",
   "settings.enable": "Enable",
   "settings.enabled": "Enabled",

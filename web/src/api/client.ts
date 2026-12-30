@@ -27,7 +27,8 @@ export const setSessionLostHandler = (handler: () => void) => {
 };
 
 async function send(path: string, method: string, body: unknown): Promise<Response> {
-  const headers: Record<string, string> = { 'X-Client': 'web' };
+  // The server writes emails in the language the page is showing, not just the browser's.
+  const headers: Record<string, string> = { 'X-Client': 'web', 'Accept-Language': document.documentElement.lang || 'en' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   try {

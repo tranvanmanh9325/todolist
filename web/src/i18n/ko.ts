@@ -88,6 +88,7 @@ export const ko: Record<MessageKey, string> = {
   "project.deleteConfirm": "프로젝트를 삭제할까요? 작업은 수신함으로 이동합니다.",
   "settings.profile": "프로필",
   "settings.language": "언어",
+  "settings.languageAuto": "자동",
   "settings.notifications": "브라우저 알림",
   "settings.enable": "켜기",
   "settings.enabled": "켜짐",

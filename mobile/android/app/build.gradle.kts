@@ -52,6 +52,7 @@ dependencies {
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
     implementation(libs.compose.material3)
+    implementation(libs.backdrop)
     implementation(libs.compose.icons)
     implementation(libs.core.ktx)
     implementation(libs.activity.compose)

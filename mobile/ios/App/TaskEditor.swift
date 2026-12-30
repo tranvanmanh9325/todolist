@@ -48,6 +48,7 @@ struct TaskEditor: View {
                     ForEach(model.projects) { Text($0.name).tag(Int?.some($0.id)) }
                 }
             }
+            .onAurora()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

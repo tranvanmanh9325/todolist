@@ -1,5 +1,6 @@
 package io.github.tranvanmanh9325.todolist.data
 
+import android.os.LocaleList
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +36,12 @@ class Repository(baseUrl: String, private val store: TokenStore) {
         .build()
         .create(type)
 
-    private val auth: AuthApi = service(OkHttpClient(), AuthApi::class.java, baseUrl)
+    /** So the server can write emails in the device's language. */
+    private val language = Interceptor { chain ->
+        chain.proceed(chain.request().newBuilder().header("Accept-Language", LocaleList.getDefault().toLanguageTags()).build())
+    }
+
+    private val auth: AuthApi = service(OkHttpClient.Builder().addInterceptor(language).build(), AuthApi::class.java, baseUrl)
 
     val api: TodoApi = service(
         OkHttpClient.Builder()

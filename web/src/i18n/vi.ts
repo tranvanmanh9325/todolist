@@ -88,6 +88,7 @@ export const vi: Record<MessageKey, string> = {
   "project.deleteConfirm": "Xóa dự án này? Công việc sẽ chuyển về Hộp thư đến.",
   "settings.profile": "Hồ sơ",
   "settings.language": "Ngôn ngữ",
+  "settings.languageAuto": "Tự động",
   "settings.notifications": "Nhắc nhở trên trình duyệt",
   "settings.enable": "Bật",
   "settings.enabled": "Đã bật",
