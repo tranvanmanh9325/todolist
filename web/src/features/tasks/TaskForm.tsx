@@ -1,6 +1,9 @@
+import { Flag, Inbox } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useProjects } from '../../api/hooks';
 import type { RepeatRule, Task, TaskInput } from '../../api/types';
+import { DateField, TimeField } from '../../components/ui/DateTime';
+import { Select } from '../../components/ui/Select';
 import { useI18n } from '../../i18n';
 import { addDays } from '../../lib/dates';
 
@@ -41,7 +44,7 @@ export function TaskForm({ task, defaults, busy, onSubmit, onCancel }: Props) {
   const projects = useProjects();
   const [input, setInput] = useState<TaskInput>(() => (task ? toInput(task) : { ...emptyTask, ...defaults }));
   const set = (patch: Partial<TaskInput>) => setInput((current) => ({ ...current, ...patch }));
-  const numberOrNull = (value: string) => (value === '' ? null : Number(value));
+  const numberOrNull = (value: string) => (value === 'none' ? null : Number(value));
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -64,43 +67,32 @@ export function TaskForm({ task, defaults, busy, onSubmit, onCancel }: Props) {
       </div>
 
       <div className="form-grid">
-        <label>{t('task.date')}
-          <input type="date" value={input.dueDate ?? ''} onChange={(e) => set(e.target.value
-            ? { dueDate: e.target.value }
-            : { dueDate: null, dueTime: null, repeatRule: 'NONE', reminderMinutes: null })} />
-        </label>
-        <label>{t('task.time')}
-          <input type="time" disabled={!input.dueDate} value={input.dueTime ?? ''}
-            onChange={(e) => set({ dueTime: e.target.value || null, ...(e.target.value ? {} : { reminderMinutes: null }) })} />
-        </label>
-        <label>{t('task.duration')}
-          <select value={input.durationMinutes ?? ''} onChange={(e) => set({ durationMinutes: numberOrNull(e.target.value) })}>
-            <option value="">{t('task.none')}</option>
-            {DURATIONS.map((n) => <option key={n} value={n}>{t('task.minutes', { n })}</option>)}
-          </select>
-        </label>
-        <label>{t('task.repeat')}
-          <select disabled={!input.dueDate} value={input.repeatRule} onChange={(e) => set({ repeatRule: e.target.value as RepeatRule })}>
-            {REPEATS.map((rule) => <option key={rule} value={rule}>{t(`repeat.${rule}`)}</option>)}
-          </select>
-        </label>
-        <label>{t('task.reminder')}
-          <select disabled={!input.dueTime} value={input.reminderMinutes ?? ''} onChange={(e) => set({ reminderMinutes: numberOrNull(e.target.value) })}>
-            <option value="">{t('task.none')}</option>
-            {REMINDERS.map((n) => <option key={n} value={n}>{n === 0 ? t('task.atTime') : t('task.minutesBefore', { n })}</option>)}
-          </select>
-        </label>
-        <label>{t('task.priority')}
-          <select value={input.priority} onChange={(e) => set({ priority: Number(e.target.value) })}>
-            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>P{n}</option>)}
-          </select>
-        </label>
-        <label>{t('task.project')}
-          <select value={input.projectId ?? ''} onChange={(e) => set({ projectId: numberOrNull(e.target.value) })}>
-            <option value="">{t('nav.inbox')}</option>
-            {projects.data?.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-          </select>
-        </label>
+        <DateField label={t('task.date')} value={input.dueDate} onChange={(dueDate) => set(dueDate
+          ? { dueDate }
+          : { dueDate: null, dueTime: null, repeatRule: 'NONE', reminderMinutes: null })} />
+        <TimeField label={t('task.time')} isDisabled={!input.dueDate} value={input.dueTime}
+          onChange={(dueTime) => set({ dueTime, ...(dueTime ? {} : { reminderMinutes: null }) })} />
+        <Select label={t('task.duration')} value={String(input.durationMinutes ?? 'none')}
+          onChange={(value) => set({ durationMinutes: numberOrNull(value) })}
+          options={[{ id: 'none', label: t('task.none') }, ...DURATIONS.map((n) => ({ id: String(n), label: t('task.minutes', { n }) }))]} />
+        <Select<RepeatRule> label={t('task.repeat')} isDisabled={!input.dueDate} value={input.repeatRule}
+          onChange={(repeatRule) => set({ repeatRule })}
+          options={REPEATS.map((rule) => ({ id: rule, label: t(`repeat.${rule}`) }))} />
+        <Select label={t('task.reminder')} isDisabled={!input.dueTime} value={String(input.reminderMinutes ?? 'none')}
+          onChange={(value) => set({ reminderMinutes: numberOrNull(value) })}
+          options={[{ id: 'none', label: t('task.none') }, ...REMINDERS.map((n) => ({
+            id: String(n), label: n === 0 ? t('task.atTime') : t('task.minutesBefore', { n }),
+          }))]} />
+        <Select label={t('task.priority')} value={String(input.priority)} onChange={(value) => set({ priority: Number(value) })}
+          options={[1, 2, 3, 4].map((n) => ({ id: String(n), label: `P${n}`, icon: <Flag size={14} className={`p${n}`} aria-hidden="true" /> }))} />
+        <Select label={t('task.project')} value={String(input.projectId ?? 'none')}
+          onChange={(value) => set({ projectId: numberOrNull(value) })}
+          options={[
+            { id: 'none', label: t('nav.inbox'), icon: <Inbox size={14} aria-hidden="true" /> },
+            ...(projects.data ?? []).map((project) => ({
+              id: String(project.id), label: project.name, icon: <i className="dot" style={{ background: project.color }} />,
+            })),
+          ]} />
       </div>
 
       <div className="form-actions">

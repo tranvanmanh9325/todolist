@@ -48,3 +48,4 @@ erDiagram
 - **Android**: the Backdrop library (`ui/Glass.kt`). Blur needs Android 12 and refraction Android 13; older versions get a nearly opaque pane.
 - **Accessibility**: web follows reduced transparency, increased contrast, reduced motion and forced colors; iOS follows Reduce Transparency.
 - **Languages**: every client follows the browser or device language (English, Vietnamese, Simplified Chinese, Korean, Japanese) and falls back to English; the web also offers a manual choice. The password reset email follows `Accept-Language`.
+- **Controls** (web): dropdowns, date and time fields, colour swatches, dialogs, tooltips and search are built on React Aria Components and styled as glass; form errors appear inline in the app's language. Scrollbars use `scrollbar-color`. Use `components/ui` rather than native `<select>`, date inputs or `window.confirm`.

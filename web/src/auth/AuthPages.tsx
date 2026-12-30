@@ -53,7 +53,7 @@ export function RegisterPage() {
       <form onSubmit={onSubmit}>
         <Field label={t('auth.name')} name="name" autoComplete="name" maxLength={100} />
         <Field label={t('auth.email')} name="email" type="email" autoComplete="email" />
-        <Field label={t('auth.password')} name="password" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} title={t('auth.passwordHint')} />
+        <Field label={t('auth.password')} name="password" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} patternMessage={t('auth.passwordHint')} />
         <Field label={t('auth.confirm')} name="confirm" type="password" autoComplete="new-password" />
         <p className="muted small">{t('auth.passwordHint')}</p>
         {error && <p className="error" role="alert">{error}</p>}
@@ -94,10 +94,10 @@ export function ForgotPasswordPage() {
     <AuthLayout title={t('auth.forgot')} hint={step === 'code' ? t('auth.codeSent') : undefined}>
       <form key={step} onSubmit={onSubmit}>
         {step === 'email' && <Field label={t('auth.email')} name="email" type="email" autoComplete="email" />}
-        {step === 'code' && <Field label={t('auth.code')} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} />}
+        {step === 'code' && <Field label={t('auth.code')} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} patternMessage={t('validation.code')} />}
         {step === 'password' && (
           <>
-            <Field label={t('auth.newPassword')} name="password" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} title={t('auth.passwordHint')} />
+            <Field label={t('auth.newPassword')} name="password" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} patternMessage={t('auth.passwordHint')} />
             <Field label={t('auth.confirm')} name="confirm" type="password" autoComplete="new-password" />
           </>
         )}

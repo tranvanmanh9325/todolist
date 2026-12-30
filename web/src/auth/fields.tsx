@@ -1,12 +1,29 @@
-import { useState, type FormEvent, type InputHTMLAttributes } from 'react';
+import { useState, type FormEvent } from 'react';
+import { FieldError, Input, Label, TextField, type TextFieldProps } from 'react-aria-components';
 import { errorKey, useI18n } from '../i18n';
 
-export function Field({ label, ...input }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+type FieldProps = Pick<TextFieldProps, 'name' | 'type' | 'autoComplete' | 'maxLength' | 'pattern' | 'inputMode' | 'defaultValue'> & {
+  label: string;
+  /** Shown when the value does not match `pattern`. */
+  patternMessage?: string;
+};
+
+/** A required text input that reports problems inline, in the app's language, instead of in browser bubbles. */
+export function Field({ label, patternMessage, ...field }: FieldProps) {
+  const { t } = useI18n();
   return (
-    <label className="field">
-      <span>{label}</span>
-      <input required {...input} />
-    </label>
+    <TextField className="field" isRequired {...field}>
+      <Label>{label}</Label>
+      <Input />
+      <FieldError className="error small">
+        {({ validationDetails, validationErrors }) => {
+          if (validationDetails.valueMissing) return t('validation.required');
+          if (validationDetails.typeMismatch) return t('validation.email');
+          if (validationDetails.patternMismatch) return patternMessage;
+          return validationErrors.join(' ');
+        }}
+      </FieldError>
+    </TextField>
   );
 }
 

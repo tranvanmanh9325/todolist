@@ -48,3 +48,4 @@ erDiagram
 - **Android**: thư viện Backdrop (`ui/Glass.kt`). Làm mờ cần Android 12, khúc xạ cần Android 13; bản cũ hơn dùng tấm gần như đục.
 - **Trợ năng**: web tuân theo giảm trong suốt, tăng tương phản, giảm chuyển động và forced colors; iOS tuân theo Reduce Transparency.
 - **Ngôn ngữ**: mọi client tự theo ngôn ngữ của trình duyệt hoặc thiết bị (Anh, Việt, Trung giản thể, Hàn, Nhật), không có thì dùng tiếng Anh; web cho phép chọn tay. Email đặt lại mật khẩu theo `Accept-Language`.
+- **Control** (web): dropdown, ô ngày và giờ, bảng màu, hộp thoại, tooltip và ô tìm kiếm dựng trên React Aria Components với giao diện kính; lỗi biểu mẫu hiện ngay dưới ô bằng ngôn ngữ của ứng dụng. Thanh cuộn dùng `scrollbar-color`. Hãy dùng `components/ui` thay cho `<select>`, ô ngày mặc định hay `window.confirm`.
