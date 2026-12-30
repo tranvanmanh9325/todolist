@@ -63,6 +63,7 @@ class TasksViewModel(private val app: TodoApp) : ViewModel() {
         focus.clear()
         cancelReminders(app)
         repository.logout()
+        forgetGoogleAccount(app)
     }
 
     fun deleteAccount() = run(reload = false) {

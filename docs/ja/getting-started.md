@@ -26,9 +26,17 @@ http://localhost:5173 を開いて登録します。`docker compose down` で停
 既定ではメールは外部に送られません。http://localhost:8025 でコードを確認します。実際に送信するには `MAIL_*` を設定してください（Gmail はアプリパスワードが必要）。
 
 ## Google ログイン
-1. Google Cloud Console で *Web application* タイプの OAuth クライアントを作成します。
-2. *Authorized JavaScript origins* に `http://localhost:5173` を追加します。リダイレクト URI とクライアントシークレットは不要です。
-3. クライアント ID を `GOOGLE_CLIENT_ID` に設定し、`docker compose up -d` を実行します。
+[Google Cloud Console](https://console.cloud.google.com/auth/clients) で OAuth クライアントをご自身で作成します（すべて同じプロジェクト）。クライアント ID は秘密情報ではなく、クライアントシークレットは使いません。
+
+1. **Web**（Web と Android に必要）：種類は *Web application*、*Authorized JavaScript origins* に `http://localhost:5173` を追加します。ID を `GOOGLE_CLIENT_ID` に設定し、`docker compose up -d` を実行します。
+2. **Android**：パッケージ名 `io.github.tranvanmanh9325.todolist` と署名鍵の SHA-1 で *Android* 種類のクライアントも作成します。アプリは引き続き Web クライアント ID を使います。Docker で作られるデバッグ鍵は次で確認できます：
+
+```bash
+docker compose --profile android run --rm android-build keytool -list -v -keystore /android-home/debug.keystore -storepass android
+```
+
+   `GOOGLE_CLIENT_ID` を設定した状態でアプリをビルドします（Docker ビルドは `.env` から読み込みます）。
+3. **iOS**：バンドル ID `io.github.tranvanmanh9325.todolist` で *iOS* 種類のクライアントを作成します。サーバー側は `GOOGLE_IOS_CLIENT_ID` に設定し、`xcodebuild ... GOOGLE_IOS_CLIENT_ID=<id>` でビルドします。App Store で公開する前に、ガイドライン 4.8 により Sign in with Apple のようなプライバシーに配慮したログインも必要です。
 
 ## 旧バージョンからの移行
 データベーススキーマは再設計され、新しいボリューム（`todolist_pgdata`）を使います。旧 PostgreSQL 16 ボリュームのデータは自動では**移行されません**。旧ボリュームはそのまま残ります。

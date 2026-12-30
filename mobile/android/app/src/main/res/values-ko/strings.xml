@@ -121,4 +121,5 @@
     <string name="sound_rain">빗소리</string>
     <string name="sound_brown">브라운 노이즈</string>
     <string name="sound_white">백색 소음</string>
+    <string name="auth_google">Google 계정으로 로그인</string>
 </resources>

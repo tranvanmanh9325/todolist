@@ -1,10 +1,12 @@
 package io.github.tranvanmanh9325.todolist.ui
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import io.github.tranvanmanh9325.todolist.data.Repository
 import io.github.tranvanmanh9325.todolist.data.errorCode
 import kotlinx.coroutines.CancellationException
@@ -26,6 +28,26 @@ class AuthViewModel(private val repository: Repository) : ViewModel() {
     fun go(to: AuthStep) {
         step = to
         error = null
+    }
+
+    fun signInWithGoogle(activity: Context) {
+        if (busy) return
+        busy = true
+        error = null
+        viewModelScope.launch {
+            try {
+                val token = googleIdToken(activity)
+                if (token == null) error = "UNKNOWN" else repository.google(token)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: GetCredentialCancellationException) {
+                // The reader closed the chooser.
+            } catch (e: Exception) {
+                error = errorCode(e)
+            } finally {
+                busy = false
+            }
+        }
     }
 
     fun submit(name: String, emailInput: String, password: String, code: String) {

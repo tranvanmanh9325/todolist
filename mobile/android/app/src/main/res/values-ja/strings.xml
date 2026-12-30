@@ -121,4 +121,5 @@
     <string name="sound_rain">雨音</string>
     <string name="sound_brown">ブラウンノイズ</string>
     <string name="sound_white">ホワイトノイズ</string>
+    <string name="auth_google">Google でログイン</string>
 </resources>

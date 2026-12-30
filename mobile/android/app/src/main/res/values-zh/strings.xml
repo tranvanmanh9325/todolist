@@ -121,4 +121,5 @@
     <string name="sound_rain">雨声</string>
     <string name="sound_brown">棕噪音</string>
     <string name="sound_white">白噪音</string>
+    <string name="auth_google">使用 Google 账号登录</string>
 </resources>

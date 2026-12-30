@@ -114,3 +114,28 @@ private let session = Data(#"{"accessToken":"a","refreshToken":"next","user":{"i
         #expect(FocusTimer.clock(64 * 60 + 0.5) == "1:04:01")
     }
 }
+
+@Suite struct GoogleOAuthTests {
+    let google = GoogleOAuth(clientId: "123-abc.apps.googleusercontent.com")
+
+    @Test func acceptsOnlyTheRedirectItAskedFor() throws {
+        #expect(google.callbackScheme == "com.googleusercontent.apps.123-abc")
+        let url = try #require(google.authorizationURL(challenge: "c", state: "s1")).absoluteString
+        #expect(url.contains("code_challenge_method=S256"))
+        #expect(url.contains("redirect_uri=com.googleusercontent.apps.123-abc:/oauth2redirect"))
+
+        let callback = try #require(URL(string: "com.googleusercontent.apps.123-abc:/oauth2redirect?state=s1&code=4%2Fxyz"))
+        #expect(google.code(from: callback, state: "s1") == "4/xyz")
+        #expect(google.code(from: callback, state: "forged") == nil)
+    }
+
+    @Test func exchangesTheCodeForAnIdToken() async throws {
+        let token = try await google.idToken(code: "4/x+y", verifier: "v") { request in
+            let body = String(decoding: request.httpBody ?? Data(), as: UTF8.self)
+            #expect(body.contains("code=4%2Fx%2By"))
+            #expect(body.contains("code_verifier=v"))
+            return (Data(#"{"id_token":"the-token"}"#.utf8), 200)
+        }
+        #expect(token == "the-token")
+    }
+}

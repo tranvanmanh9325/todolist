@@ -121,4 +121,5 @@
     <string name="sound_rain">Tiếng mưa</string>
     <string name="sound_brown">Tiếng ồn nâu</string>
     <string name="sound_white">Tiếng ồn trắng</string>
+    <string name="auth_google">Đăng nhập bằng Google</string>
 </resources>

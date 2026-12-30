@@ -15,6 +15,8 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     # Override for release: xcodebuild ... API_URL=https://todo.example.com
     API_URL: "http://localhost:5173"
+    # An OAuth client of type iOS; without it the Google button is not shown.
+    GOOGLE_IOS_CLIENT_ID: ""
 targets:
   TodoList:
     type: application
@@ -22,12 +24,17 @@ targets:
     sources: [App]
     dependencies:
       - package: TodoKit
+    settings:
+      base:
+        # The asset catalog holds only images; XcodeGen's default expects an app icon set.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: To-do List
         CFBundleLocalizations: [en, vi, zh-Hans, ko, ja]
         APIBaseURL: $(API_URL)
+        GoogleClientID: $(GOOGLE_IOS_CLIENT_ID)
         UILaunchScreen: {}
         # Plain HTTP is allowed for local addresses only; everything else must use HTTPS.
         NSAppTransportSecurity:

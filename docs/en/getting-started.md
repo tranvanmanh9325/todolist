@@ -26,9 +26,17 @@ Open http://localhost:5173 and register. Stop with `docker compose down`; add `-
 By default no email leaves your machine: read the code at http://localhost:8025. For real delivery set the `MAIL_*` variables (Gmail needs an app password).
 
 ## Google sign-in
-1. In Google Cloud Console create an OAuth client of type *Web application*.
-2. Add `http://localhost:5173` to *Authorized JavaScript origins*. No redirect URI and no client secret are needed.
-3. Put the client ID in `GOOGLE_CLIENT_ID` and run `docker compose up -d`.
+Create the OAuth clients yourself in [Google Cloud Console](https://console.cloud.google.com/auth/clients), all in one project. Client IDs are not secrets; no client secret is used.
+
+1. **Web** (needed for the web app and Android): type *Web application*, with `http://localhost:5173` under *Authorized JavaScript origins*. Put its ID in `GOOGLE_CLIENT_ID`, then run `docker compose up -d`.
+2. **Android**: also create a client of type *Android* with package `io.github.tranvanmanh9325.todolist` and the SHA-1 of your signing key. The app keeps using the Web client ID. For the debug key built in Docker:
+
+```bash
+docker compose --profile android run --rm android-build keytool -list -v -keystore /android-home/debug.keystore -storepass android
+```
+
+   Build the app with `GOOGLE_CLIENT_ID` set (the Docker build reads it from `.env`).
+3. **iOS**: create a client of type *iOS* with bundle ID `io.github.tranvanmanh9325.todolist`. Put its ID in `GOOGLE_IOS_CLIENT_ID` for the server and build with `xcodebuild ... GOOGLE_IOS_CLIENT_ID=<id>`. Before publishing to the App Store, guideline 4.8 also requires an equivalent privacy-preserving sign-in such as Sign in with Apple.
 
 ## Upgrading from the previous version
 The database schema was redesigned and runs in a new volume (`todolist_pgdata`). Data from the old PostgreSQL 16 volume is **not** migrated automatically; the old volume is left untouched.

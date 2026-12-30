@@ -26,9 +26,17 @@ Mở http://localhost:5173 và đăng ký. Dừng bằng `docker compose down`; 
 Mặc định không email nào ra khỏi máy bạn: đọc mã tại http://localhost:8025. Muốn gửi thật, đặt các biến `MAIL_*` (Gmail cần mật khẩu ứng dụng).
 
 ## Đăng nhập Google
-1. Trong Google Cloud Console, tạo OAuth client loại *Web application*.
-2. Thêm `http://localhost:5173` vào *Authorized JavaScript origins*. Không cần redirect URI hay client secret.
-3. Đặt client ID vào `GOOGLE_CLIENT_ID` rồi chạy `docker compose up -d`.
+Bạn tự tạo các OAuth client trong [Google Cloud Console](https://console.cloud.google.com/auth/clients), cùng một project. Client ID không phải bí mật; không dùng client secret.
+
+1. **Web** (cần cho web và Android): loại *Web application*, thêm `http://localhost:5173` vào *Authorized JavaScript origins*. Điền ID vào `GOOGLE_CLIENT_ID` rồi chạy `docker compose up -d`.
+2. **Android**: tạo thêm client loại *Android* với package `io.github.tranvanmanh9325.todolist` và SHA-1 của khoá ký. Ứng dụng vẫn dùng ID của client Web. Với khoá debug tạo trong Docker:
+
+```bash
+docker compose --profile android run --rm android-build keytool -list -v -keystore /android-home/debug.keystore -storepass android
+```
+
+   Build ứng dụng khi đã đặt `GOOGLE_CLIENT_ID` (bản build Docker đọc từ `.env`).
+3. **iOS**: tạo client loại *iOS* với bundle ID `io.github.tranvanmanh9325.todolist`. Điền ID vào `GOOGLE_IOS_CLIENT_ID` cho máy chủ và build bằng `xcodebuild ... GOOGLE_IOS_CLIENT_ID=<id>`. Trước khi đưa lên App Store, guideline 4.8 còn yêu cầu một cách đăng nhập tương đương bảo vệ quyền riêng tư, ví dụ Sign in with Apple.
 
 ## Nâng cấp từ phiên bản cũ
 Lược đồ cơ sở dữ liệu đã được thiết kế lại và chạy trên volume mới (`todolist_pgdata`). Dữ liệu trong volume PostgreSQL 16 cũ **không** tự chuyển sang; volume cũ được giữ nguyên.

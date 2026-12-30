@@ -15,7 +15,7 @@
 | Tính năng | Web | Android | iOS |
 |---|:-:|:-:|:-:|
 | Đăng ký, đăng nhập, đặt lại mật khẩu | ✅ | ✅ | ✅ |
-| Đăng nhập bằng Google | ✅ | — | — |
+| Đăng nhập bằng Google | ✅ | ✅ | ✅ |
 | Công việc: tạo, sửa, hoàn thành, xóa | ✅ | ✅ | ✅ |
 | Hộp thư đến, Hôm nay, Sắp tới, Đã xong, tìm kiếm | ✅ | ✅ | ✅ |
 | Ưu tiên, ngày giờ hạn, lặp lại, nhắc nhở | ✅ | ✅ | ✅ |

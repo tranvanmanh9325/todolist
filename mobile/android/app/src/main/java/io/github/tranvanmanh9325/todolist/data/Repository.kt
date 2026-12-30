@@ -94,6 +94,8 @@ class Repository(baseUrl: String, private val store: TokenStore) {
 
     suspend fun login(email: String, password: String) = open(auth.login(Credentials(email, password)))
 
+    suspend fun google(idToken: String) = open(auth.google(GoogleToken(idToken)))
+
     suspend fun register(name: String, email: String, password: String) =
         open(auth.register(Registration(name, email, password)))
 

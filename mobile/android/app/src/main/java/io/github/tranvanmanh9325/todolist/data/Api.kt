@@ -12,6 +12,7 @@ import retrofit2.http.Query
 /** Unauthenticated endpoints, served by a client without the token interceptor. */
 interface AuthApi {
     @POST("api/v1/auth/login") suspend fun login(@Body body: Credentials): Session
+    @POST("api/v1/auth/google") suspend fun google(@Body body: GoogleToken): Session
     @POST("api/v1/auth/register") suspend fun register(@Body body: Registration): Session
     @POST("api/v1/auth/refresh") fun refresh(@Body body: RefreshRequest): retrofit2.Call<Session>
     @POST("api/v1/auth/logout") suspend fun logout(@Body body: RefreshRequest): Response<Unit>

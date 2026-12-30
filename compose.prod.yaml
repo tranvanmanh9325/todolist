@@ -23,7 +23,7 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?required}
-      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_ID:-},${GOOGLE_IOS_CLIENT_ID:-}
       COOKIE_SECURE: "true"
       API_DOCS_ENABLED: "false"
       MAIL_HOST: ${MAIL_HOST:?required}

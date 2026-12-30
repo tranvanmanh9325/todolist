@@ -51,6 +51,12 @@ struct AuthScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
 
+                if step == .login || step == .register {
+                    GoogleButton()
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+
                 Section {
                     if step == .login {
                         Button("auth.forgot") { go(.forgotEmail) }

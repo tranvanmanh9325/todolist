@@ -51,6 +51,10 @@ public actor APIClient {
         try await open("auth/login", ["email": email, "password": password])
     }
 
+    public func signInWithGoogle(idToken: String) async throws {
+        try await open("auth/google", ["idToken": idToken])
+    }
+
     public func register(name: String, email: String, password: String) async throws {
         try await open("auth/register", ["name": name, "email": email, "password": password])
     }

@@ -24,7 +24,7 @@ Apple does not allow building the app outside macOS. On a Mac (or in CI): `brew 
 Local notifications scheduled from the last task list loaded. Android timing is approximate (WorkManager); iOS keeps the next 64.
 
 ## Not yet in the mobile apps
-Google sign-in, comments, archive, duplicate, overview, profile editing, project deletion, offline mode.
+Comments, archive, duplicate, overview, profile editing, project deletion, offline mode.
 
 ## Focus timer
 Start it on a task (using its duration, else 25 minutes) or from Today (web: Overview); a 5 minute break follows. Ambient sound (rain, brown or white noise) is synthesised on the device. The running timer lives on the device; finished sessions are stored on the server. Android shows a live countdown notification and may deliver the "finished" alert late while dozing; on the web the alert needs the tab to stay open. Sound plays while the app is open.
