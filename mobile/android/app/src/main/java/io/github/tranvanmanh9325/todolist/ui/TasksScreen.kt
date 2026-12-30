@@ -35,10 +35,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -46,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +83,7 @@ private fun TaskView.icon() = when (this) {
     TaskView.COMPLETED -> Icons.Default.CheckCircle
 }
 
-private fun priorityColor(priority: Int, dark: Boolean) = when (priority) {
+internal fun priorityColor(priority: Int, dark: Boolean) = when (priority) {
     1 -> if (dark) Color(0xFFFF8A85) else Color(0xFFC0262F)
     2 -> if (dark) Color(0xFFFFBC5C) else Color(0xFF9A5A00)
     3 -> if (dark) Color(0xFF8DBCFF) else Color(0xFF1D56B8)
@@ -153,12 +148,7 @@ fun TasksScreen(model: TasksViewModel) {
                     item {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             model.projects.forEach {
-                                FilterChip(
-                                    selected = projectId == it.id,
-                                    onClick = { projectId = if (projectId == it.id) null else it.id },
-                                    label = { Text(it.name) },
-                                    shape = CircleShape,
-                                )
+                                GlassChip(it.name, selected = projectId == it.id, onClick = { projectId = if (projectId == it.id) null else it.id })
                             }
                         }
                     }
@@ -217,10 +207,10 @@ fun TasksScreen(model: TasksViewModel) {
                 IconButton(onClick = { model.refresh() }) { Icon(Icons.Default.Refresh, stringResource(R.string.common_retry)) }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.nav_settings)) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.project_new)) }, onClick = { menu = false; newProject = "" })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.nav_logout)) }, onClick = { menu = false; model.logout() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.settings_deleteAccount)) }, onClick = { menu = false; confirmDeleteAccount = true })
+                    GlassMenu(menu, { menu = false }) {
+                        GlassMenuItem(stringResource(R.string.project_new), { menu = false; newProject = "" })
+                        GlassMenuItem(stringResource(R.string.nav_logout), { menu = false; model.logout() })
+                        GlassMenuItem(stringResource(R.string.settings_deleteAccount), { menu = false; confirmDeleteAccount = true })
                     }
                 }
             }
@@ -265,23 +255,23 @@ fun TasksScreen(model: TasksViewModel) {
     }
 
     newProject?.let { name ->
-        AlertDialog(
-            onDismissRequest = { newProject = null },
-            title = { Text(stringResource(R.string.project_new)) },
-            text = { OutlinedTextField(name, { newProject = it.take(100) }, singleLine = true, label = { Text(stringResource(R.string.project_name)) }) },
-            confirmButton = {
-                TextButton(enabled = name.isNotBlank(), onClick = { model.createProject(name.trim()); newProject = null }) { Text(stringResource(R.string.common_save)) }
-            },
-            dismissButton = { TextButton(onClick = { newProject = null }) { Text(stringResource(R.string.common_cancel)) } },
-        )
+        GlassDialog(
+            onDismiss = { newProject = null },
+            title = stringResource(R.string.project_new),
+            confirm = stringResource(R.string.common_save),
+            confirmEnabled = name.isNotBlank(),
+            onConfirm = { model.createProject(name.trim()); newProject = null },
+        ) {
+            GlassTextField(name, { newProject = it.take(100) }, stringResource(R.string.project_name), singleLine = true)
+        }
     }
 
     if (confirmDeleteAccount) {
-        AlertDialog(
-            onDismissRequest = { confirmDeleteAccount = false },
-            text = { Text(stringResource(R.string.settings_deleteConfirm)) },
-            confirmButton = { TextButton(onClick = { confirmDeleteAccount = false; model.deleteAccount() }) { Text(stringResource(R.string.task_delete)) } },
-            dismissButton = { TextButton(onClick = { confirmDeleteAccount = false }) { Text(stringResource(R.string.common_cancel)) } },
+        GlassDialog(
+            onDismiss = { confirmDeleteAccount = false },
+            title = stringResource(R.string.settings_deleteConfirm),
+            confirm = stringResource(R.string.settings_deleteAccount),
+            onConfirm = { confirmDeleteAccount = false; model.deleteAccount() },
         )
     }
 }

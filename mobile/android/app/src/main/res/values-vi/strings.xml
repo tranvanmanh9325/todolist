@@ -86,6 +86,11 @@
     <string name="settings_deleteAccount">Xóa tài khoản</string>
     <string name="settings_deleteConfirm">Xóa tài khoản và toàn bộ dữ liệu? Không thể hoàn tác.</string>
     <string name="common_save">Lưu</string>
+    <string name="common_clear">Xoá</string>
+    <string name="calendar_previous">Tháng trước</string>
+    <string name="calendar_next">Tháng sau</string>
+    <string name="time_hour">Giờ</string>
+    <string name="time_minute">Phút</string>
     <string name="common_cancel">Hủy</string>
     <string name="common_saved">Đã lưu</string>
     <string name="common_loading">Đang tải…</string>

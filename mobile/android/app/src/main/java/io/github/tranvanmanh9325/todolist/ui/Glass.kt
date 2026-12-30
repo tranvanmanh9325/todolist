@@ -68,7 +68,7 @@ fun Aurora(modifier: Modifier = Modifier) {
 
 /** Bright top edge fading downwards: the specular rim that makes a pane read as thick glass. */
 @Composable
-private fun rim(): Brush {
+internal fun rim(): Brush {
     val strength = if (isSystemInDarkTheme()) .35f else .95f
     return Brush.verticalGradient(
         listOf(Color.White.copy(alpha = strength), Color.White.copy(alpha = .08f), Color.White.copy(alpha = strength * .5f)),
@@ -116,7 +116,8 @@ fun GlossyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
                 scaleY = scaleX
             }
             .alpha(if (enabled) 1f else .5f)
-            .shadow(10.dp, CircleShape, spotColor = accent)
+            // Modifier.alpha clips to the bounds, which would square off the shadow of a disabled button.
+            .shadow(if (enabled) 10.dp else 0.dp, CircleShape, spotColor = accent)
             .clip(CircleShape)
             .background(Brush.verticalGradient(listOf(Color(0xFFFF5A5F), accent)))
             .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .6f), Color.Transparent)), CircleShape)
