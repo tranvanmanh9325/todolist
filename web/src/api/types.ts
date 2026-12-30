@@ -40,6 +40,12 @@ export interface Project {
   color: string;
 }
 
+export interface DailyFocus {
+  day: string;
+  minutes: number;
+  sessions: number;
+}
+
 export interface Comment {
   id: number;
   body: string;

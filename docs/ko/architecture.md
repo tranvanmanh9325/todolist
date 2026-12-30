@@ -21,11 +21,13 @@ erDiagram
   users ||--o{ refresh_tokens : has
   users ||--o| password_resets : has
   projects |o--o{ tasks : groups
+  users ||--o{ focus_sessions : records
+  tasks |o--o{ focus_sessions : times
   tasks ||--o{ comments : has
 ```
 
 ## 코드 구조
-- **백엔드**는 기능별 패키지(`auth`, `user`, `project`, `task`)와 `security`, `common`으로 구성됩니다. 스키마는 Flyway가 관리하고 Hibernate는 검증만 합니다.
+- **백엔드**는 기능별 패키지(`auth`, `user`, `project`, `task`, `focus`)와 `security`, `common`으로 구성됩니다. 스키마는 Flyway가 관리하고 Hibernate는 검증만 합니다.
 - **웹**: `api`(HTTP 클라이언트, 쿼리 훅), `auth`, `features`, `i18n`, `components`. 서버 상태는 TanStack Query가 관리합니다.
 - **Android**: `data`, `domain`, `ui`, `reminders`. 단일 Activity, ViewModel의 단방향 상태.
 - **iOS**: `TodoKit`(플랫폼 독립 로직, Linux에서 테스트)과 `App`(SwiftUI).

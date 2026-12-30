@@ -107,6 +107,16 @@ public actor APIClient {
         _ = try await authorized("POST", "projects", body: ["name": name, "color": color])
     }
 
+    // MARK: Focus
+
+    public func focusDays(from day: String) async throws -> [DailyFocus] {
+        try JSONDecoder().decode([DailyFocus].self, from: try await authorized("GET", "focus-sessions", query: ["from": day]))
+    }
+
+    public func recordFocus(_ input: FocusInput) async throws {
+        _ = try await authorized("POST", "focus-sessions", body: input)
+    }
+
     // MARK: Plumbing
 
     private func open(_ path: String, _ body: [String: String]) async throws {
@@ -123,15 +133,15 @@ public actor APIClient {
         store.save(nil)
     }
 
-    private func authorized(_ method: String, _ path: String, body: (any Encodable & Sendable)? = nil) async throws -> Data {
+    private func authorized(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil) async throws -> Data {
         if accessToken == nil { try await refresh() }
         let used = accessToken
         do {
-            return try await send(method, path, body: body, token: used)
+            return try await send(method, path, query: query, body: body, token: used)
         } catch let error as APIError where error.status == 401 {
             // Another request may already have renewed the token while this one was in flight.
             if accessToken == used { try await refresh() }
-            return try await send(method, path, body: body, token: accessToken)
+            return try await send(method, path, query: query, body: body, token: accessToken)
         }
     }
 
@@ -153,8 +163,13 @@ public actor APIClient {
         try await task.value
     }
 
-    private func send(_ method: String, _ path: String, body: (any Encodable & Sendable)? = nil, token: String? = nil) async throws -> Data {
-        var request = URLRequest(url: baseURL.appendingPathComponent("api/v1/" + path))
+    private func send(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable & Sendable)? = nil, token: String? = nil) async throws -> Data {
+        var url = baseURL.appendingPathComponent("api/v1/" + path)
+        if !query.isEmpty, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            parts.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
+            url = parts.url ?? url
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

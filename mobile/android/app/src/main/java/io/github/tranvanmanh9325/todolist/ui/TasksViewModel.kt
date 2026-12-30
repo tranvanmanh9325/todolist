@@ -6,14 +6,20 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tranvanmanh9325.todolist.TodoApp
+import io.github.tranvanmanh9325.todolist.data.DailyFocus
+import io.github.tranvanmanh9325.todolist.data.FocusInput
 import io.github.tranvanmanh9325.todolist.data.Project
 import io.github.tranvanmanh9325.todolist.data.ProjectInput
 import io.github.tranvanmanh9325.todolist.data.Task
 import io.github.tranvanmanh9325.todolist.data.TaskInput
 import io.github.tranvanmanh9325.todolist.data.errorCode
 import io.github.tranvanmanh9325.todolist.data.orThrow
+import io.github.tranvanmanh9325.todolist.focus.FocusController
 import io.github.tranvanmanh9325.todolist.reminders.cancelReminders
 import io.github.tranvanmanh9325.todolist.reminders.scheduleReminders
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -28,6 +34,16 @@ class TasksViewModel(private val app: TodoApp) : ViewModel() {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+
+    var focusDays by mutableStateOf<List<DailyFocus>>(emptyList())
+        private set
+
+    val focus = FocusController(app, viewModelScope) { taskId, minutes, finishedAt ->
+        val day = Instant.ofEpochMilli(finishedAt).atZone(ZoneId.systemDefault()).toLocalDate()
+        run { repository.api.recordFocus(FocusInput(taskId, minutes, day.toString())).orThrow() }
+    }
+
+    override fun onCleared() = focus.release()
 
     fun refresh() = run {}
 
@@ -44,12 +60,14 @@ class TasksViewModel(private val app: TodoApp) : ViewModel() {
     fun createProject(name: String) = run { repository.api.createProject(ProjectInput(name, "#DC2626")) }
 
     fun logout() = viewModelScope.launch {
+        focus.clear()
         cancelReminders(app)
         repository.logout()
     }
 
     fun deleteAccount() = run(reload = false) {
         cancelReminders(app)
+        focus.clear()
         repository.deleteAccount()
     }
 
@@ -63,6 +81,7 @@ class TasksViewModel(private val app: TodoApp) : ViewModel() {
                 if (reload) {
                     tasks = repository.api.tasks()
                     projects = repository.api.projects()
+                    focusDays = repository.api.focusDays(LocalDate.now().minusDays(6).toString())
                     scheduleReminders(app, tasks)
                 }
             } catch (e: CancellationException) {

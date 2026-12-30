@@ -19,6 +19,7 @@
 | `GET, PUT, DELETE /tasks/{id}` | 個別タスク。`PUT` は編集可能な全項目を置き換え |
 | `POST /tasks/{id}/complete\|reopen\|archive\|unarchive\|duplicate` | 操作 |
 | `GET, POST /tasks/{id}/comments`、`DELETE .../{commentId}` | コメント |
+| `GET /focus-sessions?from=yyyy-mm-dd`、`POST /focus-sessions` | 日ごとの集中時間（分）、セッションの記録 |
 
 ## タスクの本文
 ```json

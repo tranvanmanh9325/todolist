@@ -105,4 +105,20 @@
     <string name="error_RATE_LIMITED">시도가 너무 많습니다. 잠시 후 다시 하세요.</string>
     <string name="error_VALIDATION_FAILED">입력값을 확인하세요</string>
     <string name="error_CONFLICT">이미 있거나 방금 변경되었습니다</string>
+    <string name="focus_title">집중</string>
+    <string name="focus_break">휴식</string>
+    <string name="focus_start">집중 시작</string>
+    <string name="focus_startFor">%1$d분 집중</string>
+    <string name="focus_pause">일시정지</string>
+    <string name="focus_resume">계속</string>
+    <string name="focus_stop">중지</string>
+    <string name="focus_done">집중 시간이 끝났습니다</string>
+    <string name="focus_breakDone">휴식이 끝났습니다</string>
+    <string name="focus_sound">배경음</string>
+    <string name="focus_stats">집중 시간</string>
+    <string name="focus_summary">오늘: %1$d분 · 최근 7일: %2$d분</string>
+    <string name="sound_off">끔</string>
+    <string name="sound_rain">빗소리</string>
+    <string name="sound_brown">브라운 노이즈</string>
+    <string name="sound_white">백색 소음</string>
 </resources>

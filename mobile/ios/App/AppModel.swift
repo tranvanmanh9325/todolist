@@ -10,6 +10,8 @@ final class AppModel {
     var signedIn: Bool
     var tasks: [TodoTask] = []
     var projects: [Project] = []
+    var focusDays: [DailyFocus] = []
+    let focus = FocusStore()
     var busy = false
     var errorCode: String?
 
@@ -18,6 +20,10 @@ final class AppModel {
         let url = configured.flatMap(URL.init(string:)) ?? URL(string: "http://localhost:5173")!
         client = APIClient(baseURL: url, store: KeychainStore())
         signedIn = client.hasSession
+        focus.record = { [weak self] session in
+            Task { await self?.perform(reload: true) { try await $0.recordFocus(session) } }
+        }
+        if signedIn { focus.restore() }
     }
 
     /// Every `error.<code>` key in the string catalog.
@@ -36,6 +42,7 @@ final class AppModel {
             if !signedIn {
                 tasks = []
                 projects = []
+                focusDays = []
             }
         }
         do {
@@ -43,6 +50,8 @@ final class AppModel {
             if reload && client.hasSession {
                 tasks = try await client.tasks()
                 projects = try await client.projects()
+                let weekStart = Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date()
+                focusDays = try await client.focusDays(from: Dates.day(weekStart))
                 await scheduleReminders()
             }
             return true
@@ -59,11 +68,13 @@ final class AppModel {
 
     func logout() async {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        focus.clear()
         await perform { await $0.logout() }
     }
 
     func deleteAccount() async {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        focus.clear()
         await perform { try await $0.deleteAccount() }
     }
 
@@ -72,6 +83,7 @@ final class AppModel {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
         center.removeAllPendingNotificationRequests()
+        focus.scheduleNotification()
         let upcoming = tasks
             .filter { $0.completedAt == nil }
             .compactMap { task in task.reminderDate().map { (task, $0) } }

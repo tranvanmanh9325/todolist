@@ -105,4 +105,20 @@
     <string name="error_RATE_LIMITED">Thử quá nhiều lần. Đợi một phút.</string>
     <string name="error_VALIDATION_FAILED">Vui lòng kiểm tra thông tin đã nhập</string>
     <string name="error_CONFLICT">Đã tồn tại hoặc vừa bị thay đổi</string>
+    <string name="focus_title">Tập trung</string>
+    <string name="focus_break">Nghỉ giải lao</string>
+    <string name="focus_start">Bắt đầu tập trung</string>
+    <string name="focus_startFor">Tập trung %1$d phút</string>
+    <string name="focus_pause">Tạm dừng</string>
+    <string name="focus_resume">Tiếp tục</string>
+    <string name="focus_stop">Dừng</string>
+    <string name="focus_done">Đã xong phiên tập trung</string>
+    <string name="focus_breakDone">Hết giờ nghỉ</string>
+    <string name="focus_sound">Âm thanh nền</string>
+    <string name="focus_stats">Thời gian tập trung</string>
+    <string name="focus_summary">Hôm nay: %1$d phút · 7 ngày qua: %2$d phút</string>
+    <string name="sound_off">Tắt</string>
+    <string name="sound_rain">Tiếng mưa</string>
+    <string name="sound_brown">Tiếng ồn nâu</string>
+    <string name="sound_white">Tiếng ồn trắng</string>
 </resources>

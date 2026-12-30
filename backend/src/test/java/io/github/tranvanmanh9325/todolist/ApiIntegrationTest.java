@@ -159,6 +159,27 @@ class ApiIntegrationTest {
   }
 
   @Test
+  void focusTimeAddsUpPerDayAndStaysPrivate() throws Exception {
+    String owner = token();
+    int task = createTask(owner, "{\"title\":\"deep work\"}");
+    String session = "{\"taskId\":%d,\"minutes\":%d,\"day\":\"2026-12-30\"}";
+    send(post("/api/v1/focus-sessions"), owner, session.formatted(task, 25)).andExpect(status().isCreated());
+    send(post("/api/v1/focus-sessions"), owner, session.formatted(task, 15)).andExpect(status().isCreated());
+    send(post("/api/v1/focus-sessions"), owner, session.formatted(task, 0)).andExpect(status().isBadRequest());
+
+    send(delete("/api/v1/tasks/" + task), owner, null).andExpect(status().isNoContent());
+    send(get("/api/v1/focus-sessions?from=2026-12-01"), owner, null)
+        .andExpect(jsonPath("$[0].day").value("2026-12-30"))
+        .andExpect(jsonPath("$[0].minutes").value(40))
+        .andExpect(jsonPath("$[0].sessions").value(2));
+
+    String stranger = token();
+    send(get("/api/v1/focus-sessions?from=2026-12-01"), stranger, null).andExpect(jsonPath("$").isEmpty());
+    int theirs = createTask(owner, "{\"title\":\"mine\"}");
+    send(post("/api/v1/focus-sessions"), stranger, session.formatted(theirs, 25)).andExpect(status().isNotFound());
+  }
+
+  @Test
   void completingARepeatingTaskSchedulesTheNextOccurrenceOnce() throws Exception {
     String token = token();
     int id = createTask(token,

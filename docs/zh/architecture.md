@@ -21,11 +21,13 @@ erDiagram
   users ||--o{ refresh_tokens : has
   users ||--o| password_resets : has
   projects |o--o{ tasks : groups
+  users ||--o{ focus_sessions : records
+  tasks |o--o{ focus_sessions : times
   tasks ||--o{ comments : has
 ```
 
 ## 代码结构
-- **后端**按功能分包：`auth`、`user`、`project`、`task`，以及 `security` 与 `common`。数据库结构由 Flyway 管理，Hibernate 只做校验。
+- **后端**按功能分包：`auth`、`user`、`project`、`task`、`focus`，以及 `security` 与 `common`。数据库结构由 Flyway 管理，Hibernate 只做校验。
 - **网页端**：`api`（HTTP 客户端与查询 hooks）、`auth`、`features`、`i18n`、`components`。服务器状态由 TanStack Query 管理。
 - **Android**：`data`、`domain`、`ui`、`reminders`；单 Activity，ViewModel 中单向状态流。
 - **iOS**：`TodoKit`（可移植逻辑，在 Linux 上测试）与 `App`（SwiftUI）。

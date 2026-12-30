@@ -10,6 +10,7 @@ import { useConfirm } from '../../components/ui/Confirm';
 import { Hint } from '../../components/ui/Hint';
 import { useI18n } from '../../i18n';
 import { useRefraction } from '../../lib/glass';
+import { FocusProvider } from '../focus/FocusProvider';
 import { TaskForm } from '../tasks/TaskForm';
 import { selectTasks } from '../tasks/views';
 import { useReminders } from './useReminders';
@@ -108,79 +109,81 @@ export function AppLayout() {
   };
 
   return (
-    <div className={`app${collapsed ? ' collapsed' : ''}${mobileOpen ? ' drawer-open' : ''}`}>
-      {mobileOpen && <div className="backdrop" onClick={() => setMobileOpenAt(null)} />}
-      <aside className="sidebar glass spot" ref={sidebar}>
-        <div className="sidebar-scroll">
-        <div className="sidebar-header">
-          {user?.avatarUrl
-            ? <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
-            : <span className="avatar">{user?.name.charAt(0).toUpperCase()}</span>}
-          <span className="username">{user?.name}</span>
-          <button type="button" className="icon collapse" aria-label={t('nav.menu')} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
-            <PanelLeft size={18} />
+    <FocusProvider>
+      <div className={`app${collapsed ? ' collapsed' : ''}${mobileOpen ? ' drawer-open' : ''}`}>
+        {mobileOpen && <div className="backdrop" onClick={() => setMobileOpenAt(null)} />}
+        <aside className="sidebar glass spot" ref={sidebar}>
+          <div className="sidebar-scroll">
+          <div className="sidebar-header">
+            {user?.avatarUrl
+              ? <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
+              : <span className="avatar">{user?.name.charAt(0).toUpperCase()}</span>}
+            <span className="username">{user?.name}</span>
+            <button type="button" className="icon collapse" aria-label={t('nav.menu')} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+              <PanelLeft size={18} />
+            </button>
+          </div>
+          <button type="button" className="nav-item add-task primary" onClick={() => setQuickAdd(true)}>
+            <Plus size={18} /> <span>{t('nav.addTask')}</span>
           </button>
-        </div>
-        <button type="button" className="nav-item add-task primary" onClick={() => setQuickAdd(true)}>
-          <Plus size={18} /> <span>{t('nav.addTask')}</span>
-        </button>
-        <nav>
-          {NAV.map(([to, key, Icon]) => (
-            <Hint key={to} label={t(`nav.${key}`)} placement="right" isDisabled={!collapsed}>
+          <nav>
+            {NAV.map(([to, key, Icon]) => (
+              <Hint key={to} label={t(`nav.${key}`)} placement="right" isDisabled={!collapsed}>
+                <Focusable>
+                  <NavLink to={to} className="nav-item" aria-label={collapsed ? t(`nav.${key}`) : undefined}>
+                    <Icon size={18} /> <span>{t(`nav.${key}`)}</span>
+                    {(key === 'inbox' || key === 'today') && counts[key] > 0 && <span className="count">{counts[key]}</span>}
+                  </NavLink>
+                </Focusable>
+              </Hint>
+            ))}
+          </nav>
+          <Projects />
+          <div className="sidebar-footer">
+            <Hint label={t('nav.settings')} placement="right" isDisabled={!collapsed}>
               <Focusable>
-                <NavLink to={to} className="nav-item" aria-label={collapsed ? t(`nav.${key}`) : undefined}>
-                  <Icon size={18} /> <span>{t(`nav.${key}`)}</span>
-                  {(key === 'inbox' || key === 'today') && counts[key] > 0 && <span className="count">{counts[key]}</span>}
+                <NavLink to="/settings" className="nav-item" aria-label={collapsed ? t('nav.settings') : undefined}>
+                  <Settings size={18} /> <span>{t('nav.settings')}</span>
                 </NavLink>
               </Focusable>
             </Hint>
+            <Hint label={t('nav.help')} placement="right" isDisabled={!collapsed}>
+              <Focusable>
+                <NavLink to="/help" className="nav-item" aria-label={collapsed ? t('nav.help') : undefined}>
+                  <CircleHelp size={18} /> <span>{t('nav.help')}</span>
+                </NavLink>
+              </Focusable>
+            </Hint>
+            <Hint label={t('nav.logout')} placement="right" isDisabled={!collapsed}>
+              <Focusable>
+                <button type="button" className="nav-item" onClick={() => void signOut()} aria-label={collapsed ? t('nav.logout') : undefined}>
+                  <LogOut size={18} /> <span>{t('nav.logout')}</span>
+                </button>
+              </Focusable>
+            </Hint>
+          </div>
+          </div>
+        </aside>
+        <main className="content">
+          <Outlet />
+        </main>
+        <nav className="tabbar glass spot" ref={tabbar} aria-label={t('nav.menu')}>
+          {TABS.map(([to, key, Icon]) => (
+            <NavLink key={to} to={to}>
+              <Icon size={20} aria-hidden="true" /> <span>{t(`nav.${key}`)}</span>
+            </NavLink>
           ))}
+          <button type="button" className="icon menu-button" onClick={() => setMobileOpenAt(pathname)}>
+            <Menu size={20} aria-hidden="true" /> <span>{t('nav.menu')}</span>
+          </button>
         </nav>
-        <Projects />
-        <div className="sidebar-footer">
-          <Hint label={t('nav.settings')} placement="right" isDisabled={!collapsed}>
-            <Focusable>
-              <NavLink to="/settings" className="nav-item" aria-label={collapsed ? t('nav.settings') : undefined}>
-                <Settings size={18} /> <span>{t('nav.settings')}</span>
-              </NavLink>
-            </Focusable>
-          </Hint>
-          <Hint label={t('nav.help')} placement="right" isDisabled={!collapsed}>
-            <Focusable>
-              <NavLink to="/help" className="nav-item" aria-label={collapsed ? t('nav.help') : undefined}>
-                <CircleHelp size={18} /> <span>{t('nav.help')}</span>
-              </NavLink>
-            </Focusable>
-          </Hint>
-          <Hint label={t('nav.logout')} placement="right" isDisabled={!collapsed}>
-            <Focusable>
-              <button type="button" className="nav-item" onClick={() => void signOut()} aria-label={collapsed ? t('nav.logout') : undefined}>
-                <LogOut size={18} /> <span>{t('nav.logout')}</span>
-              </button>
-            </Focusable>
-          </Hint>
-        </div>
-        </div>
-      </aside>
-      <main className="content">
-        <Outlet />
-      </main>
-      <nav className="tabbar glass spot" ref={tabbar} aria-label={t('nav.menu')}>
-        {TABS.map(([to, key, Icon]) => (
-          <NavLink key={to} to={to}>
-            <Icon size={20} aria-hidden="true" /> <span>{t(`nav.${key}`)}</span>
-          </NavLink>
-        ))}
-        <button type="button" className="icon menu-button" onClick={() => setMobileOpenAt(pathname)}>
-          <Menu size={20} aria-hidden="true" /> <span>{t('nav.menu')}</span>
-        </button>
-      </nav>
-      {quickAdd && (
-        <Modal label={t('nav.addTask')} onClose={() => setQuickAdd(false)}>
-          <TaskForm busy={save.isPending} onCancel={() => setQuickAdd(false)}
-            onSubmit={(input) => save.mutate({ input }, { onSuccess: () => setQuickAdd(false) })} />
-        </Modal>
-      )}
-    </div>
+        {quickAdd && (
+          <Modal label={t('nav.addTask')} onClose={() => setQuickAdd(false)}>
+            <TaskForm busy={save.isPending} onCancel={() => setQuickAdd(false)}
+              onSubmit={(input) => save.mutate({ input }, { onSuccess: () => setQuickAdd(false) })} />
+          </Modal>
+        )}
+      </div>
+    </FocusProvider>
   );
 }

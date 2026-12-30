@@ -19,6 +19,7 @@
 | `GET, PUT, DELETE /tasks/{id}` | 单个任务；`PUT` 替换全部可编辑字段 |
 | `POST /tasks/{id}/complete\|reopen\|archive\|unarchive\|duplicate` | 操作 |
 | `GET, POST /tasks/{id}/comments`、`DELETE .../{commentId}` | 评论 |
+| `GET /focus-sessions?from=yyyy-mm-dd`、`POST /focus-sessions` | 按天统计专注分钟数；记录一个时段 |
 
 ## 任务请求体
 ```json

@@ -21,11 +21,13 @@ erDiagram
   users ||--o{ refresh_tokens : has
   users ||--o| password_resets : has
   projects |o--o{ tasks : groups
+  users ||--o{ focus_sessions : records
+  tasks |o--o{ focus_sessions : times
   tasks ||--o{ comments : has
 ```
 
 ## コード構成
-- **バックエンド**は機能ごとのパッケージ（`auth`、`user`、`project`、`task`）と `security`、`common`。スキーマは Flyway が管理し、Hibernate は検証のみ行います。
+- **バックエンド**は機能ごとのパッケージ（`auth`、`user`、`project`、`task`、`focus`）と `security`、`common`。スキーマは Flyway が管理し、Hibernate は検証のみ行います。
 - **Web**：`api`（HTTP クライアント、クエリフック）、`auth`、`features`、`i18n`、`components`。サーバー状態は TanStack Query が管理します。
 - **Android**：`data`、`domain`、`ui`、`reminders`。単一 Activity、ViewModel の単方向状態。
 - **iOS**：`TodoKit`（移植可能なロジック、Linux でテスト）と `App`（SwiftUI）。

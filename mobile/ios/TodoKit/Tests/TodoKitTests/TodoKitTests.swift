@@ -98,3 +98,19 @@ private let session = Data(#"{"accessToken":"a","refreshToken":"next","user":{"i
         #expect(sunday[2].map { Dates.day($0, calendar: calendar) } == "2026-12-01")
     }
 }
+
+@Suite struct FocusTimerTests {
+    @Test func pausedTimeIsNotCounted() {
+        let start = Date(timeIntervalSince1970: 0)
+        func at(_ minutes: Double) -> Date { start.addingTimeInterval(minutes * 60) }
+
+        var timer = FocusTimer(taskId: nil, title: "", minutes: 25, now: start)
+        timer.pause(at: at(10))
+        #expect(timer.timeLeft(at: at(60)) == 15 * 60)
+        timer.resume(at: at(60))
+        #expect(timer.timeLeft(at: at(65)) == 10 * 60)
+        #expect(timer.spentMinutes(at: at(65)) == 15)
+        #expect(timer.spentMinutes(at: at(999)) == 25)
+        #expect(FocusTimer.clock(64 * 60 + 0.5) == "1:04:01")
+    }
+}

@@ -36,6 +36,11 @@ struct TasksScreen: View {
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets())
                 }
+                if view == .today && projectId == nil && query.isEmpty {
+                    FocusStats(days: model.focusDays) { model.focus.start() }
+                        .listRowBackground(MaterialCard())
+                        .listRowSeparator(.hidden)
+                }
                 if let code = model.errorCode {
                     Text(LocalizedStringKey("error.\(code)")).foregroundStyle(.red)
                 }
@@ -47,7 +52,12 @@ struct TasksScreen: View {
             }
             .listRowSpacing(10)
             .onAurora()
-            .safeAreaInset(edge: .bottom) { viewBar }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    FocusBar(focus: model.focus)
+                    viewBar
+                }
+            }
             .overlay {
                 if model.tasks.select(view, query: query, projectId: projectId).isEmpty && !model.busy {
                     ContentUnavailableView("empty.title", systemImage: "checkmark.circle")
@@ -198,13 +208,20 @@ struct TasksScreen: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(task.title).strikethrough(done)
-                let meta = [task.dueDate, task.dueTime.map { String($0.prefix(5)) }, task.priority < 4 ? "P\(task.priority)" : nil]
+                let left = done ? nil : task.dueDate.flatMap { countdown(day: $0, time: task.dueTime) }
+                let meta = [task.dueDate, task.dueTime.map { String($0.prefix(5)) }, left, task.priority < 4 ? "P\(task.priority)" : nil]
                     .compactMap { $0 }
                 if !meta.isEmpty {
                     Text(meta.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
+            if !done {
+                Button("focus.start", systemImage: "timer") { model.focus.start(task) }
+                    .labelStyle(.iconOnly)
+                    .frame(width: 44, height: 44)
+                    .buttonStyle(.borderless)
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture { editing = Editing(task: task) }
