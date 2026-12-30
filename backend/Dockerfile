@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM maven:3.10.3-eclipse-temurin-25-alpine AS deps
+FROM --platform=$BUILDPLATFORM maven:3-eclipse-temurin-27-alpine AS deps
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
