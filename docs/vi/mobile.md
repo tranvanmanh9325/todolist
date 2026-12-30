@@ -24,7 +24,7 @@ Apple không cho build ứng dụng ngoài macOS. Trên Mac (hoặc trong CI): `
 Thông báo cục bộ lên lịch từ danh sách tải gần nhất. Giờ trên Android là xấp xỉ (WorkManager); iOS giữ 64 nhắc nhở gần nhất.
 
 ## Chưa có trên di động
-Đăng nhập Google, bình luận, lưu trữ, nhân bản, tổng quan, sửa hồ sơ, xóa dự án, chế độ ngoại tuyến.
+Bình luận, lưu trữ, nhân bản, tổng quan, sửa hồ sơ, xóa dự án, chế độ ngoại tuyến.
 
 ## Đồng hồ tập trung
 Bắt đầu từ một công việc (dùng thời lượng của nó, mặc định 25 phút) hoặc từ màn hình Hôm nay (web: Tổng quan); sau đó là 5 phút nghỉ. Âm thanh nền (mưa, tiếng ồn nâu hoặc trắng) được tạo ngay trên thiết bị. Đồng hồ đang chạy lưu trên thiết bị; phiên đã xong lưu trên máy chủ. Android hiện thông báo đếm ngược và có thể báo "đã xong" trễ khi máy ngủ sâu; trên web cần giữ tab mở để nhận thông báo. Âm thanh phát khi ứng dụng đang mở.

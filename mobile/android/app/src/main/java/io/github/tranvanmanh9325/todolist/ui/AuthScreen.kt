@@ -24,12 +24,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import io.github.tranvanmanh9325.todolist.BuildConfig
 import io.github.tranvanmanh9325.todolist.R
 
 @Composable
@@ -40,6 +42,7 @@ fun AuthScreen(model: AuthViewModel) {
     var password by androidx.compose.runtime.remember(model.step) { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
     val step = model.step
+    val context = LocalContext.current
 
     val backdrop = rememberLayerBackdrop()
     Box(Modifier.fillMaxSize()) {
@@ -97,6 +100,9 @@ fun AuthScreen(model: AuthViewModel) {
                 enabled = !model.busy,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (BuildConfig.GOOGLE_CLIENT_ID.isNotEmpty() && (step == AuthStep.LOGIN || step == AuthStep.REGISTER)) {
+                GoogleButton(enabled = !model.busy) { model.signInWithGoogle(context) }
+            }
             if (step == AuthStep.LOGIN) {
                 TextButton(onClick = { model.go(AuthStep.FORGOT_EMAIL) }) { Text(stringResource(R.string.auth_forgot)) }
                 TextButton(onClick = { model.go(AuthStep.REGISTER) }) { Text(stringResource(R.string.auth_signUp)) }

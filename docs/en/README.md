@@ -15,7 +15,7 @@ A self-hosted task manager with a web app, native Android and iOS apps and one R
 | Feature | Web | Android | iOS |
 |---|:-:|:-:|:-:|
 | Register, sign in, reset password | ✅ | ✅ | ✅ |
-| Sign in with Google | ✅ | — | — |
+| Sign in with Google | ✅ | ✅ | ✅ |
 | Tasks: create, edit, complete, delete | ✅ | ✅ | ✅ |
 | Inbox, Today, Upcoming, Completed, search | ✅ | ✅ | ✅ |
 | Priority, due date and time, repeat, reminder | ✅ | ✅ | ✅ |

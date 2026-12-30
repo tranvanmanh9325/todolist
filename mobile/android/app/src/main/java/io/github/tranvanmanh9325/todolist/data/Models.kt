@@ -53,6 +53,9 @@ data class Project(val id: Long, val name: String, val color: String)
 data class Credentials(val email: String, val password: String)
 
 @Serializable
+data class GoogleToken(val idToken: String)
+
+@Serializable
 data class Registration(val name: String, val email: String, val password: String)
 
 @Serializable

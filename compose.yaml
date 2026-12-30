@@ -23,7 +23,7 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env and set JWT_SECRET}
-      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_ID:-},${GOOGLE_IOS_CLIENT_ID:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-true}
       MAIL_HOST: ${MAIL_HOST:-mailpit}
@@ -99,9 +99,14 @@ services:
       args:
         ACCEPT_ANDROID_SDK_LICENSES: ${ACCEPT_ANDROID_SDK_LICENSES:-no}
     profiles: [android]
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      # Kept in a volume so the debug key, and the SHA-1 registered with Google, stay the same.
+      ANDROID_USER_HOME: /android-home
     volumes:
       - ./mobile/android:/project
       - gradle-cache:/root/.gradle
+      - android-home:/android-home
     command: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug
 
   # ----- iOS core package (the SwiftUI app itself needs macOS): docker compose --profile ios run --rm ios-test -----
@@ -117,4 +122,5 @@ services:
 volumes:
   pgdata:
   gradle-cache:
+  android-home:
   swift-build:

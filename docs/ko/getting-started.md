@@ -26,9 +26,17 @@ http://localhost:5173 을 열고 가입하세요. `docker compose down`으로 �
 기본 설정에서는 메일이 외부로 나가지 않습니다. http://localhost:8025 에서 코드를 확인하세요. 실제 발송하려면 `MAIL_*`를 설정합니다(Gmail은 앱 비밀번호 필요).
 
 ## Google 로그인
-1. Google Cloud Console에서 *Web application* 유형의 OAuth 클라이언트를 만듭니다.
-2. *Authorized JavaScript origins*에 `http://localhost:5173`을 추가합니다. 리디렉션 URI와 클라이언트 시크릿은 필요 없습니다.
-3. 클라이언트 ID를 `GOOGLE_CLIENT_ID`에 넣고 `docker compose up -d`를 실행합니다.
+[Google Cloud Console](https://console.cloud.google.com/auth/clients)에서 OAuth 클라이언트를 직접 만듭니다(모두 같은 프로젝트). 클라이언트 ID는 비밀이 아니며 클라이언트 시크릿은 쓰지 않습니다.
+
+1. **Web**(웹과 Android에 필요): 유형 *Web application*, *Authorized JavaScript origins*에 `http://localhost:5173`을 추가합니다. ID를 `GOOGLE_CLIENT_ID`에 넣고 `docker compose up -d`를 실행합니다.
+2. **Android**: 패키지 `io.github.tranvanmanh9325.todolist`와 서명 키의 SHA-1로 *Android* 유형 클라이언트도 만듭니다. 앱은 계속 Web 클라이언트 ID를 사용합니다. Docker에서 만든 디버그 키는 다음으로 확인합니다:
+
+```bash
+docker compose --profile android run --rm android-build keytool -list -v -keystore /android-home/debug.keystore -storepass android
+```
+
+   `GOOGLE_CLIENT_ID`를 설정한 상태로 앱을 빌드합니다(Docker 빌드는 `.env`에서 읽습니다).
+3. **iOS**: 번들 ID `io.github.tranvanmanh9325.todolist`로 *iOS* 유형 클라이언트를 만듭니다. 서버에는 `GOOGLE_IOS_CLIENT_ID`로 넣고 `xcodebuild ... GOOGLE_IOS_CLIENT_ID=<id>`로 빌드합니다. App Store에 올리기 전에 가이드라인 4.8에 따라 Sign in with Apple 같은 개인정보 보호형 로그인도 함께 제공해야 합니다.
 
 ## 이전 버전에서 업그레이드
 데이터베이스 스키마가 새로 설계되었고 새 볼륨(`todolist_pgdata`)을 사용합니다. 기존 PostgreSQL 16 볼륨의 데이터는 자동 이전되지 **않으며**, 기존 볼륨은 그대로 남습니다.
