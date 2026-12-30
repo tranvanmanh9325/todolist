@@ -30,7 +30,7 @@ export function OverviewPage() {
       </dl>
       <h2>{t('overview.byProject')}</h2>
       {groups.length === 0 && <p className="muted">{t('empty.none')}</p>}
-      <ul className="bars">
+      <ul className="bars card">
         {groups.map((group) => (
           <li key={group.id ?? 'inbox'}>
             <span>{group.name}</span>

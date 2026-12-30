@@ -20,23 +20,26 @@ struct TasksScreen: View {
     var body: some View {
         NavigationStack {
             List {
-                Picker("nav.menu", selection: $view) {
-                    ForEach(TaskView.allCases, id: \.self) { Text(LocalizedStringKey("nav.\($0.rawValue)")).tag($0) }
-                }
-                .pickerStyle(.segmented)
                 if !model.projects.isEmpty {
                     Picker("task.project", selection: $projectId) {
                         Text("task.none").tag(Int?.none)
                         ForEach(model.projects) { Text($0.name).tag(Int?.some($0.id)) }
                     }
+                    .listRowBackground(MaterialCard())
+                    .listRowSeparator(.hidden)
                 }
                 if let code = model.errorCode {
                     Text(LocalizedStringKey("error.\(code)")).foregroundStyle(.red)
                 }
                 ForEach(model.tasks.select(view, query: query, projectId: projectId)) { task in
                     row(task)
+                        .listRowBackground(MaterialCard())
+                        .listRowSeparator(.hidden)
                 }
             }
+            .listRowSpacing(10)
+            .onAurora()
+            .safeAreaInset(edge: .bottom) { viewBar }
             .overlay {
                 if model.tasks.select(view, query: query, projectId: projectId).isEmpty && !model.busy {
                     ContentUnavailableView("empty.title", systemImage: "checkmark.circle")
@@ -85,13 +88,56 @@ struct TasksScreen: View {
         }
     }
 
+    /// Floating glass tab bar for the four views.
+    private var viewBar: some View {
+        HStack(spacing: 4) {
+            ForEach(TaskView.allCases, id: \.self) { item in
+                Button {
+                    withAnimation(.bouncy) { view = item }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: icon(item)).font(.title3)
+                        Text(LocalizedStringKey("nav.\(item.rawValue)")).font(.caption2.weight(.semibold)).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(view == item ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.clear), in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(view == item ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .accessibilityAddTraits(view == item ? .isSelected : [])
+            }
+        }
+        .padding(6)
+        .liquidGlass(in: Capsule(), interactive: true)
+        .padding(.horizontal, 16)
+    }
+
+    private func icon(_ item: TaskView) -> String {
+        switch item {
+        case .inbox: "tray"
+        case .today: "calendar"
+        case .upcoming: "calendar.badge.clock"
+        case .completed: "checkmark.circle"
+        }
+    }
+
+    private func tone(_ priority: Int) -> Color {
+        switch priority {
+        case 1: .red
+        case 2: .orange
+        case 3: .blue
+        default: .secondary
+        }
+    }
+
     private func row(_ task: TodoTask) -> some View {
         let done = task.completedAt != nil
         return HStack(alignment: .top, spacing: 12) {
             Button {
                 Task { await model.perform(reload: true) { try await $0.setCompleted(!done, id: task.id) } }
             } label: {
-                Image(systemName: done ? "checkmark.circle.fill" : "circle").imageScale(.large)
+                CheckOrb(done: done, tone: tone(task.priority))
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text(done ? "task.reopen" : "task.complete"))

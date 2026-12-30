@@ -20,6 +20,11 @@ final class AppModel {
         signedIn = client.hasSession
     }
 
+    /// Every `error.<code>` key in the string catalog.
+    private static let translatedCodes: Set<String> = [
+        "UNKNOWN", "NETWORK", "BAD_CREDENTIALS", "EMAIL_TAKEN", "CODE_INVALID", "RESET_TOKEN_INVALID", "WRONG_PASSWORD", "RATE_LIMITED", "VALIDATION_FAILED", "CONFLICT", "SESSION_EXPIRED",
+    ]
+
     /// Runs a client call, tracking progress, the error code and whether the session survived.
     @discardableResult
     func perform(reload: Bool = false, _ action: @Sendable (APIClient) async throws -> Void) async -> Bool {
@@ -42,7 +47,8 @@ final class AppModel {
             }
             return true
         } catch {
-            errorCode = (error as? APIError)?.code ?? "UNKNOWN"
+            let code = (error as? APIError)?.code ?? "UNKNOWN"
+            errorCode = Self.translatedCodes.contains(code) ? code : "UNKNOWN"
             return false
         }
     }

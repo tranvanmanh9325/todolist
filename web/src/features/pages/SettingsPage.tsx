@@ -37,33 +37,43 @@ export function SettingsPage() {
     <section className="page settings">
       <header><h1>{t('nav.settings')}</h1></header>
 
-      <h2>{t('settings.profile')}</h2>
-      <form onSubmit={profile.onSubmit}>
-        <Field label={t('auth.name')} name="name" defaultValue={user?.name} maxLength={100} />
-        <p className="muted">{user?.email}</p>
-        {profile.error && <p className="error" role="alert">{profile.error}</p>}
-        <button className="primary" disabled={profile.busy}>{t('common.save')}</button>
-      </form>
+      <div className="card">
+        <h2>{t('settings.profile')}</h2>
+        <form onSubmit={profile.onSubmit}>
+          <Field label={t('auth.name')} name="name" defaultValue={user?.name} maxLength={100} />
+          <p className="muted">{user?.email}</p>
+          {profile.error && <p className="error" role="alert">{profile.error}</p>}
+          <button className="primary" disabled={profile.busy}>{t('common.save')}</button>
+        </form>
+      </div>
 
-      <h2>{t('settings.language')}</h2>
-      <LanguageSelect />
+      <div className="card">
+        <h2>{t('settings.language')}</h2>
+        <LanguageSelect />
+      </div>
 
-      <h2>{t('settings.notifications')}</h2>
-      <p className="muted">{t('settings.notificationsHint')}</p>
-      <button type="button" disabled={permission !== 'default'} onClick={() => void Notification.requestPermission().then(setPermission)}>
-        {t(permission === 'granted' ? 'settings.enabled' : 'settings.enable')}
-      </button>
+      <div className="card">
+        <h2>{t('settings.notifications')}</h2>
+        <p className="muted">{t('settings.notificationsHint')}</p>
+        <button type="button" disabled={permission !== 'default'} onClick={() => void Notification.requestPermission().then(setPermission)}>
+          {t(permission === 'granted' ? 'settings.enabled' : 'settings.enable')}
+        </button>
+      </div>
 
-      <h2>{t('auth.changePassword')}</h2>
-      <form onSubmit={password.onSubmit}>
-        {user?.hasPassword && <Field label={t('auth.currentPassword')} name="currentPassword" type="password" autoComplete="current-password" />}
-        <Field label={t('auth.newPassword')} name="newPassword" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} title={t('auth.passwordHint')} />
-        {password.error && <p className="error" role="alert">{password.error}</p>}
-        <button className="primary" disabled={password.busy}>{t('auth.changePassword')}</button>
-      </form>
+      <div className="card">
+        <h2>{t('auth.changePassword')}</h2>
+        <form onSubmit={password.onSubmit}>
+          {user?.hasPassword && <Field label={t('auth.currentPassword')} name="currentPassword" type="password" autoComplete="current-password" />}
+          <Field label={t('auth.newPassword')} name="newPassword" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} title={t('auth.passwordHint')} />
+          {password.error && <p className="error" role="alert">{password.error}</p>}
+          <button className="primary" disabled={password.busy}>{t('auth.changePassword')}</button>
+        </form>
+      </div>
 
-      <h2>{t('settings.deleteAccount')}</h2>
-      <button type="button" className="danger" onClick={() => void deleteAccount()}>{t('settings.deleteAccount')}</button>
+      <div className="card">
+        <h2>{t('settings.deleteAccount')}</h2>
+        <button type="button" className="danger" onClick={() => void deleteAccount()}>{t('settings.deleteAccount')}</button>
+      </div>
     </section>
   );
 }

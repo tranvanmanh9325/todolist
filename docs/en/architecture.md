@@ -39,3 +39,12 @@ erDiagram
 | Due date and time without time zone | "9:00 on Friday" means local time everywhere | No cross-zone scheduling |
 | Views filtered on the client | Instant switching, simple API | Needs pagination for very large accounts |
 | Repeating tasks create the next copy on completion | Keeps history; no scheduler | Monthly repeats from the 31st drift to the 28th |
+
+## Design system: Liquid Glass
+
+- Glass is used for the functional layer (sidebar, tab bar, dialogs, buttons). Task rows use a more opaque material so text stays readable.
+- **Web**: tokens in `web/src/styles.css`. Edge refraction (SVG displacement, `web/src/lib/glass.ts`) runs in Chromium only; Safari and Firefox show frosted blur.
+- **iOS**: the system `glassEffect` on iOS 26, a material fallback on iOS 18 (`App/Glass.swift`).
+- **Android**: the Backdrop library (`ui/Glass.kt`). Blur needs Android 12 and refraction Android 13; older versions get a nearly opaque pane.
+- **Accessibility**: web follows reduced transparency, increased contrast, reduced motion and forced colors; iOS follows Reduce Transparency.
+- **Languages**: every client follows the browser or device language (English, Vietnamese, Simplified Chinese, Korean, Japanese) and falls back to English; the web also offers a manual choice. The password reset email follows `Accept-Language`.

@@ -103,6 +103,23 @@ class ApiIntegrationTest {
   }
 
   @Test
+  void theResetEmailFollowsTheReadersLanguage() throws Exception {
+    var expected = java.util.Map.of(
+        "vi-VN,vi;q=0.9,en;q=0.8", "Mã đặt lại", "fr-FR, ja;q=0.5", "パスワード", "zh-CN", "密码",
+        "zh-TW", "password reset", "fr", "password reset", "%%%", "password reset");
+    for (var entry : expected.entrySet()) {
+      String email = newEmail();
+      register(email);
+      send(post("/api/v1/auth/password/forgot").header("Accept-Language", entry.getKey()), null,
+          "{\"email\":\"%s\"}".formatted(email)).andExpect(status().isAccepted());
+      var mail = ArgumentCaptor.forClass(SimpleMailMessage.class);
+      verify(mailSender, timeout(5000)).send(mail.capture());
+      assertThat(mail.getValue().getSubject()).contains(entry.getValue());
+      org.mockito.Mockito.clearInvocations(mailSender);
+    }
+  }
+
+  @Test
   void theRefreshCookieIsUselessWithoutTheClientHeader() throws Exception {
     var cookie = send(post("/api/v1/auth/register").header("X-Client", "web"), null,
         "{\"name\":\"a\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(newEmail(), PASSWORD))

@@ -1,10 +1,11 @@
 import { Archive, CalendarDays, CalendarRange, ChartPie, CircleCheck, CircleHelp, Inbox, LogOut, Menu, PanelLeft, Plus, Search, Settings, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useProjectActions, useProjects, useTaskActions, useTasks } from '../../api/hooks';
 import { useAuth } from '../../auth/AuthContext';
 import { Modal } from '../../components/Modal';
 import { useI18n } from '../../i18n';
+import { useRefraction } from '../../lib/glass';
 import { TaskForm } from '../tasks/TaskForm';
 import { selectTasks } from '../tasks/views';
 import { useReminders } from './useReminders';
@@ -17,6 +18,14 @@ const NAV = [
   ['/overview', 'overview', ChartPie],
   ['/completed', 'completed', CircleCheck],
   ['/archive', 'archive', Archive],
+] as const;
+
+/** The views people switch between most, kept within thumb reach on phones. */
+const TABS = [
+  ['/today', 'today', CalendarDays],
+  ['/inbox', 'inbox', Inbox],
+  ['/upcoming', 'upcoming', CalendarRange],
+  ['/search', 'search', Search],
 ] as const;
 
 function Projects() {
@@ -78,6 +87,10 @@ export function AppLayout() {
   const [mobileOpenAt, setMobileOpenAt] = useState<string | null>(null);
   const [quickAdd, setQuickAdd] = useState(false);
   useReminders();
+  const sidebar = useRef<HTMLElement>(null);
+  const tabbar = useRef<HTMLElement>(null);
+  useRefraction(sidebar);
+  useRefraction(tabbar);
 
   // Navigating changes the path, which closes the drawer on small screens.
   const mobileOpen = mobileOpenAt === pathname;
@@ -88,11 +101,9 @@ export function AppLayout() {
 
   return (
     <div className={`app${collapsed ? ' collapsed' : ''}${mobileOpen ? ' drawer-open' : ''}`}>
-      <button type="button" className="icon menu-button" aria-label={t('nav.menu')} onClick={() => setMobileOpenAt(pathname)}>
-        <Menu />
-      </button>
       {mobileOpen && <div className="backdrop" onClick={() => setMobileOpenAt(null)} />}
-      <aside className="sidebar">
+      <aside className="sidebar glass spot" ref={sidebar}>
+        <div className="sidebar-scroll">
         <div className="sidebar-header">
           {user?.avatarUrl
             ? <img className="avatar" src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
@@ -102,7 +113,7 @@ export function AppLayout() {
             <PanelLeft size={18} />
           </button>
         </div>
-        <button type="button" className="nav-item add-task" onClick={() => setQuickAdd(true)}>
+        <button type="button" className="nav-item add-task primary" onClick={() => setQuickAdd(true)}>
           <Plus size={18} /> <span>{t('nav.addTask')}</span>
         </button>
         <nav>
@@ -119,10 +130,21 @@ export function AppLayout() {
           <NavLink to="/help" className="nav-item" title={t('nav.help')}><CircleHelp size={18} /> <span>{t('nav.help')}</span></NavLink>
           <button type="button" className="nav-item" title={t('nav.logout')} onClick={() => void signOut()}><LogOut size={18} /> <span>{t('nav.logout')}</span></button>
         </div>
+        </div>
       </aside>
       <main className="content">
         <Outlet />
       </main>
+      <nav className="tabbar glass spot" ref={tabbar} aria-label={t('nav.menu')}>
+        {TABS.map(([to, key, Icon]) => (
+          <NavLink key={to} to={to}>
+            <Icon size={20} aria-hidden="true" /> <span>{t(`nav.${key}`)}</span>
+          </NavLink>
+        ))}
+        <button type="button" className="icon menu-button" onClick={() => setMobileOpenAt(pathname)}>
+          <Menu size={20} aria-hidden="true" /> <span>{t('nav.menu')}</span>
+        </button>
+      </nav>
       {quickAdd && (
         <Modal label={t('nav.addTask')} onClose={() => setQuickAdd(false)}>
           <TaskForm busy={save.isPending} onCancel={() => setQuickAdd(false)}

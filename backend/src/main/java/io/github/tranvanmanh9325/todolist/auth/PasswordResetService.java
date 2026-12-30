@@ -34,7 +34,7 @@ public class PasswordResetService {
   }
 
   @Transactional
-  public void requestCode(String email) {
+  public void requestCode(String email, MailLanguage language) {
     users.findByEmail(email).ifPresent(user -> {
       Instant now = Instant.now();
       PasswordReset reset = resets.lockByUserId(user.getId()).orElseGet(() -> new PasswordReset(user.getId()));
@@ -44,7 +44,7 @@ public class PasswordResetService {
       String code = Tokens.sixDigitCode();
       reset.issueCode(encoder.encode(code), now, now.plus(TTL));
       resets.save(reset);
-      mailer.sendResetCode(user.getEmail(), code);
+      mailer.sendResetCode(user.getEmail(), code, language);
     });
   }
 

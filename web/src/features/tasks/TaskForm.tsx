@@ -49,7 +49,7 @@ export function TaskForm({ task, defaults, busy, onSubmit, onCancel }: Props) {
   }
 
   return (
-    <form className="task-form" onSubmit={submit}>
+    <form className="task-form card" onSubmit={submit}>
       <input className="title-input" autoFocus required maxLength={500} placeholder={t('task.title')} aria-label={t('task.title')}
         value={input.title} onChange={(e) => set({ title: e.target.value })} />
       <textarea rows={2} maxLength={5000} placeholder={t('task.description')} aria-label={t('task.description')}

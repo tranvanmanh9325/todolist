@@ -1,19 +1,20 @@
 package io.github.tranvanmanh9325.todolist.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import io.github.tranvanmanh9325.todolist.R
 
 @Composable
@@ -38,9 +41,19 @@ fun AuthScreen(model: AuthViewModel) {
     var code by rememberSaveable { mutableStateOf("") }
     val step = model.step
 
-    Surface(Modifier.fillMaxSize()) {
+    val backdrop = rememberLayerBackdrop()
+    Box(Modifier.fillMaxSize()) {
+        Aurora(Modifier.layerBackdrop(backdrop))
         Column(
-            Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+            Modifier
+                .align(Alignment.Center)
+                .safeDrawingPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp)
+                .widthIn(max = 440.dp)
+                .glass(backdrop, RoundedCornerShape(32.dp))
+                .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -70,19 +83,20 @@ fun AuthScreen(model: AuthViewModel) {
                 if (step != AuthStep.LOGIN) Text(stringResource(R.string.auth_passwordHint), style = MaterialTheme.typography.bodySmall)
             }
             model.error?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error) }
-            Button(onClick = { model.submit(name, email, password, code) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(
-                        when (step) {
-                            AuthStep.LOGIN -> R.string.auth_signIn
-                            AuthStep.REGISTER -> R.string.auth_signUp
-                            AuthStep.FORGOT_EMAIL -> R.string.auth_sendCode
-                            AuthStep.FORGOT_CODE -> R.string.auth_verify
-                            AuthStep.FORGOT_PASSWORD -> R.string.auth_changePassword
-                        },
-                    ),
-                )
-            }
+            GlossyButton(
+                text = stringResource(
+                    when (step) {
+                        AuthStep.LOGIN -> R.string.auth_signIn
+                        AuthStep.REGISTER -> R.string.auth_signUp
+                        AuthStep.FORGOT_EMAIL -> R.string.auth_sendCode
+                        AuthStep.FORGOT_CODE -> R.string.auth_verify
+                        AuthStep.FORGOT_PASSWORD -> R.string.auth_changePassword
+                    },
+                ),
+                onClick = { model.submit(name, email, password, code) },
+                enabled = !model.busy,
+                modifier = Modifier.fillMaxWidth(),
+            )
             if (step == AuthStep.LOGIN) {
                 TextButton(onClick = { model.go(AuthStep.FORGOT_EMAIL) }) { Text(stringResource(R.string.auth_forgot)) }
                 TextButton(onClick = { model.go(AuthStep.REGISTER) }) { Text(stringResource(R.string.auth_signUp)) }
@@ -100,6 +114,7 @@ private fun Field(value: String, onChange: (String) -> Unit, label: Int, type: K
         onValueChange = onChange,
         label = { Text(stringResource(label)) },
         singleLine = true,
+        shape = MaterialTheme.shapes.small,
         keyboardOptions = KeyboardOptions(keyboardType = type),
         visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),

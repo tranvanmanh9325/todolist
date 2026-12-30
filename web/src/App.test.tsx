@@ -11,7 +11,7 @@ import { I18nProvider } from './i18n';
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 
 function renderAt(path: string) {
-  localStorage.setItem('language', 'en');
+  localStorage.setItem('language-preference', 'en');
   render(
     <QueryClientProvider client={new QueryClient()}>
       <I18nProvider>

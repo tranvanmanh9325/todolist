@@ -88,6 +88,7 @@ export const zh: Record<MessageKey, string> = {
   "project.deleteConfirm": "删除此项目？任务将移至收件箱。",
   "settings.profile": "个人资料",
   "settings.language": "语言",
+  "settings.languageAuto": "自动",
   "settings.notifications": "浏览器提醒",
   "settings.enable": "开启",
   "settings.enabled": "已开启",

@@ -14,7 +14,7 @@ const colors = ['#4285f4', '#ea4335', '#fbbc05', '#34a853'];
 export function HelpPage() {
   const { t } = useI18n();
   return (
-    <section className="page help">
+    <section className="page help card">
       <header><h1>{t('help.title')}</h1></header>
       <img className="avatar-large" src="/avatar.jpg" alt="" />
       <p className="author" aria-label="Trần Văn Mạnh">
@@ -24,7 +24,7 @@ export function HelpPage() {
       <ul className="shortcuts">
         {links.map(([name, icon, href]) => (
           <li key={name}>
-            <a href={href} target="_blank" rel="noreferrer"><img src={icon} alt="" /><span>{name}</span></a>
+            <a href={href} target="_blank" rel="noreferrer" className="glass spot"><img src={icon} alt="" /><span>{name}</span></a>
           </li>
         ))}
       </ul>
