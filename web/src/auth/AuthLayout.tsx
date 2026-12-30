@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Logo } from '../components/Logo';
+import { Select } from '../components/ui/Select';
 import { languages, useI18n, type Preference } from '../i18n';
 
 const slides = [1, 2, 3, 4, 5].map((n) => `/login${n}.png`);
@@ -7,12 +8,11 @@ const slides = [1, 2, 3, 4, 5].map((n) => `/login${n}.png`);
 export function LanguageSelect() {
   const { preference, setPreference, t } = useI18n();
   return (
-    <select aria-label={t('settings.language')} value={preference} onChange={(e) => setPreference(e.target.value as Preference)}>
-      <option value="auto">{t('settings.languageAuto')}</option>
-      {Object.entries(languages).map(([code, name]) => (
-        <option key={code} value={code}>{name}</option>
-      ))}
-    </select>
+    <Select<Preference> label={t('settings.language')} hideLabel value={preference} onChange={setPreference}
+      options={[
+        { id: 'auto', label: t('settings.languageAuto') },
+        ...(Object.entries(languages) as [Preference, string][]).map(([id, label]) => ({ id, label })),
+      ]} />
   );
 }
 

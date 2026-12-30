@@ -1,24 +1,16 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Dialog, Modal as AriaModal, ModalOverlay } from 'react-aria-components';
 
-/** Native <dialog>: focus trapping, Escape and the backdrop come from the browser. */
+/**
+ * React Aria rather than the native <dialog>: dropdowns and calendars render in <body>, which would be
+ * hidden behind the browser's top layer.
+ */
 export function Modal({ onClose, label, children }: { onClose: () => void; label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal?.();
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      className="modal"
-      aria-label={label}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <div className="modal-body">{children}</div>
-    </dialog>
+    <ModalOverlay className="overlay" isOpen isDismissable onOpenChange={(open) => { if (!open) onClose(); }}>
+      <AriaModal className="modal">
+        <Dialog className="modal-body" aria-label={label}>{children}</Dialog>
+      </AriaModal>
+    </ModalOverlay>
   );
 }

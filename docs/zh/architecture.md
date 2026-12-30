@@ -48,3 +48,4 @@ erDiagram
 - **Android**：使用 Backdrop 库（`ui/Glass.kt`）。模糊需要 Android 12，折射需要 Android 13；更旧版本显示近乎不透明的面板。
 - **无障碍**：网页端遵循降低透明度、增强对比度、减少动态效果和强制颜色；iOS 遵循“降低透明度”。
 - **语言**：各客户端跟随浏览器或设备语言（英语、越南语、简体中文、韩语、日语），否则使用英语；网页端也可手动选择。重置密码邮件依据 `Accept-Language`。
+- **控件**（Web）：下拉菜单、日期和时间字段、色板、对话框、工具提示和搜索框基于 React Aria Components 构建，并采用玻璃样式；表单错误以应用语言显示在字段下方。滚动条使用 `scrollbar-color`。请使用 `components/ui`，不要使用原生 `<select>`、日期输入框或 `window.confirm`。

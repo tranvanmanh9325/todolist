@@ -1,5 +1,6 @@
-import { Plus } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import { useState } from 'react';
+import { Button, Input, SearchField } from 'react-aria-components';
 import { useParams } from 'react-router';
 import { useProjects, useTaskActions, useTasks } from '../../api/hooks';
 import type { TaskInput } from '../../api/types';
@@ -36,8 +37,11 @@ export function TasksPage({ view }: { view: ViewId }) {
       </header>
 
       {view === 'search' && (
-        <input type="search" className="search-input" autoFocus placeholder={t('nav.search')} aria-label={t('nav.search')}
-          value={query} onChange={(e) => setQuery(e.target.value)} />
+        <SearchField className="search" aria-label={t('nav.search')} value={query} onChange={setQuery} autoFocus>
+          <Search size={17} aria-hidden="true" />
+          <Input placeholder={t('nav.search')} />
+          <Button className="icon search-clear" aria-label={t('common.clear')}><X size={15} /></Button>
+        </SearchField>
       )}
 
       {tasks.isPending && <p className="muted">{t('common.loading')}</p>}

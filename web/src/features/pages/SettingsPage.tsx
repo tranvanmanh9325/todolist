@@ -5,11 +5,13 @@ import { useAuth } from '../../auth/AuthContext';
 import { LanguageSelect } from '../../auth/AuthLayout';
 import { Field, PASSWORD_PATTERN, useSubmit } from '../../auth/fields';
 import { useToast } from '../../components/Toast';
+import { useConfirm } from '../../components/ui/Confirm';
 import { errorKey, useI18n } from '../../i18n';
 
 export function SettingsPage() {
   const { t } = useI18n();
   const toast = useToast();
+  const confirm = useConfirm();
   const { user, setUser, clear } = useAuth();
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'denied'));
 
@@ -24,7 +26,7 @@ export function SettingsPage() {
   });
 
   async function deleteAccount() {
-    if (!window.confirm(t('settings.deleteConfirm'))) return;
+    if (!await confirm({ message: t('settings.deleteConfirm'), action: t('settings.deleteAccount') })) return;
     try {
       await api('/me', 'DELETE');
       clear();
@@ -64,7 +66,7 @@ export function SettingsPage() {
         <h2>{t('auth.changePassword')}</h2>
         <form onSubmit={password.onSubmit}>
           {user?.hasPassword && <Field label={t('auth.currentPassword')} name="currentPassword" type="password" autoComplete="current-password" />}
-          <Field label={t('auth.newPassword')} name="newPassword" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} title={t('auth.passwordHint')} />
+          <Field label={t('auth.newPassword')} name="newPassword" type="password" autoComplete="new-password" pattern={PASSWORD_PATTERN} patternMessage={t('auth.passwordHint')} />
           {password.error && <p className="error" role="alert">{password.error}</p>}
           <button className="primary" disabled={password.busy}>{t('auth.changePassword')}</button>
         </form>

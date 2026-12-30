@@ -1,8 +1,11 @@
 import { Archive, ArchiveRestore, CalendarDays, Copy, Flag, MessageSquare, Pencil, Repeat, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Button } from 'react-aria-components';
 import { useProjects, useTaskActions } from '../../api/hooks';
 import type { Task } from '../../api/types';
 import { Modal } from '../../components/Modal';
+import { useConfirm } from '../../components/ui/Confirm';
+import { Hint } from '../../components/ui/Hint';
 import { useI18n } from '../../i18n';
 import { dueTone, parseDate } from '../../lib/dates';
 import { Comments } from './Comments';
@@ -12,6 +15,7 @@ export function TaskItem({ task }: { task: Task }) {
   const { t, language } = useI18n();
   const { save, action, remove } = useTaskActions();
   const projects = useProjects();
+  const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const done = task.completedAt !== null;
@@ -30,9 +34,11 @@ export function TaskItem({ task }: { task: Task }) {
   }
 
   const iconButton = (label: string, Icon: typeof Pencil, onClick: () => void) => (
-    <button type="button" className="icon" aria-label={label} title={label} onClick={onClick}>
-      <Icon size={16} />
-    </button>
+    <Hint label={label}>
+      <Button className="icon" aria-label={label} onPress={onClick}>
+        <Icon size={16} />
+      </Button>
+    </Hint>
   );
 
   return (
@@ -66,7 +72,8 @@ export function TaskItem({ task }: { task: Task }) {
         {task.archivedAt
           ? iconButton(t('task.unarchive'), ArchiveRestore, () => action.mutate({ id: task.id, verb: 'unarchive' }))
           : iconButton(t('task.archive'), Archive, () => action.mutate({ id: task.id, verb: 'archive' }))}
-        {iconButton(t('task.delete'), Trash2, () => window.confirm(t('task.deleteConfirm')) && remove.mutate(task.id))}
+        {iconButton(t('task.delete'), Trash2, () => void confirm({ message: t('task.deleteConfirm'), action: t('task.delete') })
+          .then((ok) => { if (ok) remove.mutate(task.id); }))}
       </div>
       {commenting && (
         <Modal label={t('task.comments')} onClose={() => setCommenting(false)}>

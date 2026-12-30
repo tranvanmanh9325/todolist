@@ -1,9 +1,13 @@
 import { Archive, CalendarDays, CalendarRange, ChartPie, CircleCheck, CircleHelp, Inbox, LogOut, Menu, PanelLeft, Plus, Search, Settings, Trash2 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
+import { Focusable } from 'react-aria-components';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useProjectActions, useProjects, useTaskActions, useTasks } from '../../api/hooks';
 import { useAuth } from '../../auth/AuthContext';
 import { Modal } from '../../components/Modal';
+import { ColorPicker, PROJECT_COLORS } from '../../components/ui/ColorPicker';
+import { useConfirm } from '../../components/ui/Confirm';
+import { Hint } from '../../components/ui/Hint';
 import { useI18n } from '../../i18n';
 import { useRefraction } from '../../lib/glass';
 import { TaskForm } from '../tasks/TaskForm';
@@ -35,11 +39,14 @@ function Projects() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [color, setColor] = useState<string>(PROJECT_COLORS[0]);
+  const confirm = useConfirm();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    create.mutate({ name: String(data.get('name')), color: String(data.get('color')) }, { onSuccess: () => setAdding(false) });
+    if (!name.trim()) return;
+    create.mutate({ name, color }, { onSuccess: () => { setAdding(false); setName(''); } });
   }
 
   return (
@@ -52,9 +59,10 @@ function Projects() {
       </div>
       {adding && (
         <form onSubmit={submit} className="inline-form">
-          <input type="color" name="color" defaultValue="#db4c3f" aria-label={t('project.color')} />
-          <input name="name" required autoFocus maxLength={100} placeholder={t('project.name')} aria-label={t('project.name')} />
-          <button className="primary" disabled={create.isPending}>{t('common.save')}</button>
+          <input name="name" autoFocus maxLength={100} placeholder={t('project.name')} aria-label={t('project.name')}
+            value={name} onChange={(e) => setName(e.target.value)} />
+          <button className="primary" disabled={create.isPending || !name.trim()}>{t('common.save')}</button>
+          <ColorPicker label={t('project.color')} value={color} onChange={setColor} />
         </form>
       )}
       {projects.data?.map((project) => (
@@ -64,8 +72,8 @@ function Projects() {
             <span>{project.name}</span>
           </NavLink>
           <button type="button" className="icon" aria-label={`${t('project.delete')}: ${project.name}`}
-            onClick={() => {
-              if (!window.confirm(t('project.deleteConfirm'))) return;
+            onClick={async () => {
+              if (!await confirm({ message: t('project.deleteConfirm'), action: t('project.delete') })) return;
               remove.mutate(project.id);
               if (pathname === `/projects/${project.id}`) navigate('/inbox');
             }}>
@@ -118,17 +126,39 @@ export function AppLayout() {
         </button>
         <nav>
           {NAV.map(([to, key, Icon]) => (
-            <NavLink key={to} to={to} className="nav-item" title={t(`nav.${key}`)}>
-              <Icon size={18} /> <span>{t(`nav.${key}`)}</span>
-              {(key === 'inbox' || key === 'today') && counts[key] > 0 && <span className="count">{counts[key]}</span>}
-            </NavLink>
+            <Hint key={to} label={t(`nav.${key}`)} placement="right" isDisabled={!collapsed}>
+              <Focusable>
+                <NavLink to={to} className="nav-item" aria-label={collapsed ? t(`nav.${key}`) : undefined}>
+                  <Icon size={18} /> <span>{t(`nav.${key}`)}</span>
+                  {(key === 'inbox' || key === 'today') && counts[key] > 0 && <span className="count">{counts[key]}</span>}
+                </NavLink>
+              </Focusable>
+            </Hint>
           ))}
         </nav>
         <Projects />
         <div className="sidebar-footer">
-          <NavLink to="/settings" className="nav-item" title={t('nav.settings')}><Settings size={18} /> <span>{t('nav.settings')}</span></NavLink>
-          <NavLink to="/help" className="nav-item" title={t('nav.help')}><CircleHelp size={18} /> <span>{t('nav.help')}</span></NavLink>
-          <button type="button" className="nav-item" title={t('nav.logout')} onClick={() => void signOut()}><LogOut size={18} /> <span>{t('nav.logout')}</span></button>
+          <Hint label={t('nav.settings')} placement="right" isDisabled={!collapsed}>
+            <Focusable>
+              <NavLink to="/settings" className="nav-item" aria-label={collapsed ? t('nav.settings') : undefined}>
+                <Settings size={18} /> <span>{t('nav.settings')}</span>
+              </NavLink>
+            </Focusable>
+          </Hint>
+          <Hint label={t('nav.help')} placement="right" isDisabled={!collapsed}>
+            <Focusable>
+              <NavLink to="/help" className="nav-item" aria-label={collapsed ? t('nav.help') : undefined}>
+                <CircleHelp size={18} /> <span>{t('nav.help')}</span>
+              </NavLink>
+            </Focusable>
+          </Hint>
+          <Hint label={t('nav.logout')} placement="right" isDisabled={!collapsed}>
+            <Focusable>
+              <button type="button" className="nav-item" onClick={() => void signOut()} aria-label={collapsed ? t('nav.logout') : undefined}>
+                <LogOut size={18} /> <span>{t('nav.logout')}</span>
+              </button>
+            </Focusable>
+          </Hint>
         </div>
         </div>
       </aside>
