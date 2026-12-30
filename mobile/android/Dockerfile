@@ -1,6 +1,6 @@
 # Android build environment. Building it downloads the Android SDK, which is covered by Google's
 # licence: https://developer.android.com/studio/terms - you accept it by setting the build arg.
-FROM eclipse-temurin:21-jdk
+FROM eclipse-temurin:25-jdk
 ARG ACCEPT_ANDROID_SDK_LICENSES=no
 ENV ANDROID_HOME=/opt/android-sdk
 RUN test "$ACCEPT_ANDROID_SDK_LICENSES" = "yes" \
