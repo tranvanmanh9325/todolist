@@ -21,9 +21,17 @@ updates:
   - package-ecosystem: docker
     directories: [/backend, /web, /mobile/android]
     schedule: { interval: weekly }
+    ignore:
+      # Stay on the Java 25 LTS. Move to the next LTS by hand, together with java.version.
+      - dependency-name: eclipse-temurin
+        versions: [">= 26"]
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # A new PostgreSQL major cannot read the old data directory: dump and restore by hand, once Flyway verifies it (see docs/*/architecture.md).
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
